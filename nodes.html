@@ -44,6 +44,8 @@
   .node.root .dot { display: none; }
   .node .stackcv, .node .treecv { position: absolute; left: 4px; top: 100%; display: block; cursor: pointer; }
   .node .treecv { cursor: grab; }
+  .node .nodeimg { position: absolute; left: 4px; top: 100%; display: none; height: auto; }
+  .node.show-img .nodeimg { display: block; }
   .node .treecv.turning { cursor: grabbing; }
   .node.root .lb { font-size: 16px; font-weight: 500; }
   .node:hover .lb, .node.sel .lb { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
@@ -477,13 +479,27 @@
     h += '</ul>';
     pbody.innerHTML = h;
   }
+  /* ---------- picture shown on the canvas under a node while it is open ---------- */
+  var PW = window.matchMedia('(max-width: 800px)').matches ? 150 : 240;
+  var NODE_IMG = { tim: 'img/timofey-game.jpg' };
+  Object.keys(NODE_IMG).forEach(function (id) {
+    var im = document.createElement('img'); im.className = 'nodeimg'; im.src = NODE_IMG[id]; im.alt = '';
+    im.width = PW; im.style.width = PW + 'px'; byId[id].el.appendChild(im);
+  });
+  function showImg(n) {
+    Object.keys(NODE_IMG).forEach(function (id) {
+      var m = byId[id], on = m === n;
+      m.el.classList.toggle('show-img', on);
+      m.sw = on ? PW + 4 : 0; m.sh = on ? Math.round(PW * 1086 / 1448) : 0;
+    });
+  }
   function open(id) {
-    sel = byId[id]; fill(); highlight(); document.body.classList.add('open-panel');
+    sel = byId[id]; showImg(sel); fill(); highlight(); document.body.classList.add('open-panel');
     panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
     wake(); queueCloud();
   }
   function close() {
-    var was = sel; sel = null; highlight(); document.body.classList.remove('open-panel');
+    var was = sel; sel = null; showImg(null); highlight(); document.body.classList.remove('open-panel');
     panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true');
     if (was) was.el.focus({ preventScroll: true });
     wake(); queueCloud();
