@@ -81,6 +81,8 @@
   dt { color: var(--gray); }
   dd { margin: 0; }
   .join { font-size: 22px; margin: 28px 0 0; }
+  .body .conf-title { font-family: 'Unbounded', 'Onest', sans-serif; font-weight: 500; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 20px; }
+  #conference dl, #hackathon dl { margin-top: 24px; }
 
   footer { margin-top: 120px; padding: 20px 0 32px; font-size: 14px; color: var(--gray); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 
@@ -119,9 +121,10 @@
       <ol class="weeks">
         <li tabindex="0"><i class="d" style="background:var(--yellow)"></i><b data-i="w1b">Исследования</b><span data-i="w1s">участники ведут свои art-science проекты</span></li>
         <li tabindex="0"><i class="d" style="background:var(--pink)"></i><b data-i="w2b">Менторство</b><span data-i="w2s">помогаем школьникам довести исследование до проекта для поступления</span></li>
-        <li tabindex="0"><i class="d" style="background:var(--blue)"></i><b data-i="w3b">Хакатоны</b><span data-i="w3s">короткие интенсивы на общую тему</span></li>
+        <li tabindex="0"><i class="d" style="background:var(--blue)"></i><b data-i="w3b">Хакатоны</b><span data-i="w3s">два дня, одна тема, команды художников и инженеров</span></li>
         <li tabindex="0"><i class="d" style="background:var(--red)"></i><b data-i="w4b">Выставки</b><span data-i="w4s">показываем, что получилось</span></li>
         <li tabindex="0"><i class="d" style="background:var(--ink)"></i><b data-i="w5b">Работы</b><span data-i="w5s">собственные проекты лаборатории</span></li>
+        <li tabindex="0"><i class="d" style="background:var(--ptr)"></i><b data-i="w6b">Конференция</b><span data-i="w6s">день докладов, воркшопов, демо и перформансов</span></li>
       </ol>
     </section>
   </div>
@@ -133,6 +136,32 @@
   <div class="body">
     <p data-i="about1">Вы приходите со своим вопросом или идеей и превращаете их в исследование. Мы встречаемся онлайн: есть общие занятия в группе и индивидуальные консультации по вашему проекту.</p>
     <p data-i="about2">Исследование длится столько, сколько ему нужно.</p>
+  </div>
+</section>
+
+<section id="hackathon">
+  <h2 data-i="h_hack">Хакатон</h2>
+  <div class="body">
+    <p class="conf-title" data-i="hack_t">IAT Sprint</p>
+    <p data-i="hack1">Два дня, одна тема и команды, где художники работают вместе с инженерами и программистами. За выходные каждая команда собирает небольшую работу — объект, устройство, приложение или инсталляцию — и в конце показывает её остальным.</p>
+    <p data-i="hack2">Участие по заявке: можно прийти без команды и без готовой идеи. Команды собираем так, чтобы в каждой сошлись разные навыки.</p>
+    <dl>
+      <dt data-i="h_theme">Тема</dt><dd data-i="h_theme_v">[объявим вместе с датой]</dd>
+      <dt data-i="h_date">Дата</dt><dd data-i="h_date_v">[уточняется]</dd>
+    </dl>
+  </div>
+</section>
+
+<section id="conference">
+  <h2 data-i="h_conf">Конференция</h2>
+  <div class="body">
+    <p class="conf-title" data-i="conf_t">IAT Day</p>
+    <p data-i="conf1">Один день докладов, воркшопов, демо и живых перформансов. Участники лаборатории показывают свои исследования, а приглашённые художники, учёные и инженеры рассказывают, что они делают, как и что их в этом увлекает.</p>
+    <p data-i="conf2">Генеративное искусство и креативный код, данные и карты, 3D и виртуальные миры, звук и интерактивные инсталляции — всё, где искусство встречается с наукой и технологиями.</p>
+    <dl>
+      <dt data-i="c_date">Дата</dt><dd data-i="c_date_v">[уточняется]</dd>
+      <dt data-i="c_place">Место</dt><dd data-i="c_place_v">[уточняется]</dd>
+    </dl>
   </div>
 </section>
 
@@ -214,7 +243,8 @@
     { spd: 0.8, sw: 0.4 },   // 1 mentoring: graph of a sine
     { spd: 0.9, sw: 0.3 },   // 2 hackathons: rotating torus
     { spd: 1.0, sw: 0.2 },   // 3 exhibitions: terrain contours
-    { spd: 1.1, sw: 0.7 }    // 4 works: lissajous knot
+    { spd: 1.1, sw: 0.7 },   // 4 works: lissajous knot
+    { spd: 0.9, sw: 0.5 }    // 5 conference: concentric rings
   ];
   var P = { spd: 1.0, sw: 0.9 };
   function target(i, t, out) {
@@ -241,6 +271,9 @@
       var s = u * TAU;
       out[0] = CX + S * 0.95 * Math.sin(3 * s + t * 0.3);
       out[1] = CY + S * 0.7 * Math.sin(2 * s + t * 0.2) + S * 0.2 * Math.sin(5 * s);
+    } else if (mode === 5) {
+      var ring = k % 4, rr = S * (0.22 + ring * 0.2) * (1 + 0.04 * Math.sin(t * 1.3 + ring)), ang = u * TAU + t * (ring % 2 ? -0.25 : 0.25);
+      out[0] = CX + rr * Math.cos(ang); out[1] = CY + rr * Math.sin(ang) * 0.8;
     } else { out[0] = CX; out[1] = CY; }
   }
 
@@ -404,8 +437,16 @@
   var EN = {
     lead: 'An online art-science lab. People come here to do their own research at the intersection of art, science and technology, together with mentors.',
     h_program: 'What the lab does', w1b: 'Research', w1s: 'participants run their own art-science projects', w2b: 'Mentoring', w2s: 'we help school students turn their research into a project for university applications',
-    w3b: 'Hackathons', w3s: 'short intensives on a shared theme', w4b: 'Exhibitions', w4s: 'showing what came out of it',
-    w5b: 'Works', w5s: 'the lab\'s own projects',
+    w3b: 'Hackathons', w3s: 'two days, one theme, teams of artists and engineers', w4b: 'Exhibitions', w4s: 'showing what came out of it',
+    w5b: 'Works', w5s: 'the lab\'s own projects', w6b: 'Conference', w6s: 'a day of talks, workshops, demos and performances',
+    h_hack: 'Hackathon', hack_t: 'IAT Sprint',
+    hack1: 'Two days, one theme and teams where artists work alongside engineers and programmers. Over a weekend each team builds a small work (an object, a device, an app or an installation) and shows it to everyone at the end.',
+    hack2: 'Participation is by application: you can come without a team or a ready idea. We put teams together so that each one mixes different skills.',
+    h_theme: 'Theme', h_theme_v: '[announced with the date]', h_date: 'Date', h_date_v: '[to be announced]',
+    h_conf: 'Conference', conf_t: 'IAT Day',
+    conf1: 'One day of talks, workshops, demos and live performances. Lab participants present their research, and invited artists, scientists and engineers share what they make, how they make it and what excites them about it.',
+    conf2: 'Generative art and creative code, data and maps, 3D and virtual worlds, sound and interactive installations: everywhere art meets science and technology.',
+    c_date: 'Date', c_date_v: '[to be announced]', c_place: 'Venue', c_place_v: '[to be announced]',
     h_about: 'How it works', about1: 'You come with your own question or idea and turn it into research. We meet online: there are group sessions and one-on-one consultations on your project.',
     about2: 'A piece of research takes as long as it needs.',
     h_who: 'Who it\'s for', p1: 'School students', p1s: 'your own research and a portfolio project for university applications', p2: 'University students', p3: 'Artists', p4: 'Anyone curious',
