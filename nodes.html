@@ -29,7 +29,9 @@
   .open-panel .hint { visibility: hidden; }
   .open-panel header .links { margin-right: calc(var(--panel) - 4px); }
 
-  #stage { position: fixed; inset: 0; touch-action: none; }
+  #stage { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+  #stage.turning { cursor: grabbing; }
+  #cloud { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   #edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   #edges line { stroke: var(--line); stroke-width: 1; }
   #edges line.hot { stroke: var(--ink); }
@@ -79,6 +81,7 @@
 </header>
 
 <main id="stage" aria-label="Карта лаборатории">
+  <canvas id="cloud" aria-hidden="true"></canvas>
   <svg id="edges" aria-hidden="true"></svg>
 </main>
 
@@ -87,8 +90,9 @@
   <div id="pbody"></div>
 </aside>
 
-<p class="hint" id="hint">Узлы можно таскать. Нажмите на узел, чтобы открыть.</p>
+<p class="hint" id="hint">Узлы можно таскать. Нажмите на узел, чтобы открыть. Тяните фон, чтобы повернуть дерево.</p>
 
+<script src="data/tree-points.js"></script>
 <script>
 (function () {
   /* ---------- content ---------- */
@@ -161,8 +165,8 @@
     ['experiments', 'sprint', 'x'], ['contact', 'people', 'x'], ['people', 'sprint', 'x'], ['contact', 'day', 'x']
   ];
   var UI = {
-    ru: { hint: 'Узлы можно таскать. Нажмите на узел, чтобы открыть.', close: 'Закрыть', stage: 'Карта лаборатории', rel: 'Связано' },
-    en: { hint: 'Drag the nodes around. Click a node to open it.', close: 'Close', stage: 'Map of the lab', rel: 'Related' }
+    ru: { hint: 'Узлы можно таскать. Нажмите на узел, чтобы открыть. Тяните фон, чтобы повернуть дерево.', close: 'Закрыть', stage: 'Карта лаборатории', rel: 'Связано' },
+    en: { hint: 'Drag the nodes around. Click a node to open it. Drag the background to turn the tree.', close: 'Close', stage: 'Map of the lab', rel: 'Related' }
   };
 
   /* ---------- setup ---------- */
@@ -218,6 +222,41 @@
       n.x = p.x + (Math.random() - 0.5) * 120 * s + (p.x - c.x) * 0.4; n.y = p.y + (Math.random() - 0.5) * 120 * s + (p.y - c.y) * 0.4;
     });
   }
+
+  /* ---------- tree scan point cloud (drawn behind the graph, turned by dragging the background) ---------- */
+  var cloud = document.getElementById('cloud'), cctx = cloud.getContext('2d'), P = null, img = null, acc = null;
+  var yaw = 0.6, pitch = 0.12, cq = 0;
+  (function () {
+    var T = window.TREE_POINTS; if (!T) return;
+    var bin = atob(T.data), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    var v = new DataView(u8.buffer); P = new Float32Array(T.n * 3);
+    for (i = 0; i < T.n * 3; i++) P[i] = v.getInt16(i * 2, true) / 32767;
+  })();
+  function drawCloud() {
+    cq = 0; if (!P) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1), cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+    if (cloud.width !== cw || cloud.height !== ch) { cloud.width = cw; cloud.height = ch; img = null; }
+    if (!img) { img = cctx.createImageData(cw, ch); acc = new Float32Array(cw * ch); } else acc.fill(0);
+    var c = center(), aw = (sel && !mobile) ? W - 400 : W, ah = (sel && mobile) ? H * 0.38 : H - 120;
+    var k = Math.min(aw, ah) * (sel && mobile ? 0.4 : 0.47) * dpr, cx = c.x * dpr, cy = (sel && mobile ? ah / 2 + 30 : H / 2) * dpr;
+    var cy_ = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), a = dpr > 1.5 ? 0.2 : 0.3;
+    for (var i = 0, n = P.length; i < n; i += 3) {
+      var x = P[i], y = P[i + 1], z = P[i + 2];
+      var x1 = x * cy_ - z * sy, z1 = x * sy + z * cy_;
+      var y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+      var px = (cx + x1 * k) | 0, py = (cy - y2 * k) | 0;
+      if (px < 0 || py < 0 || px >= cw || py >= ch) continue;
+      acc[py * cw + px] += a * (0.6 + 0.4 * (1 - z2) * 0.5);
+    }
+    var d = img.data;
+    for (var j = 0, m = acc.length; j < m; j++) {
+      var al = acc[j]; if (!al && !d[j * 4 + 3]) continue;
+      d[j * 4] = d[j * 4 + 1] = d[j * 4 + 2] = 17; d[j * 4 + 3] = al > 0.5 ? 128 : al * 255 | 0;
+    }
+    cctx.putImageData(img, 0, 0);
+  }
+  function queueCloud() { if (!cq) cq = requestAnimationFrame(drawCloud); }
 
   /* ---------- physics ---------- */
   function ox(n) { return n.lvl === 0 ? n.w / 2 : n.lvl === 1 ? 16 : 12; }
@@ -289,15 +328,26 @@
   function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
 
   /* ---------- interaction ---------- */
-  var down = null;
+  var down = null, turn = null;
   stage.addEventListener('pointerdown', function (ev) {
-    var b = ev.target.closest('.node'); if (!b) return;
+    var b = ev.target.closest('.node');
+    if (!b) {
+      if (!P || ev.button > 0) return;
+      turn = { x: ev.clientX, y: ev.clientY, yaw: yaw, pitch: pitch, id: ev.pointerId };
+      stage.setPointerCapture(ev.pointerId); stage.classList.add('turning');
+      return;
+    }
     var n = N.filter(function (x) { return x.el === b; })[0];
     down = { n: n, x: ev.clientX, y: ev.clientY, ox: n.x - ev.clientX, oy: n.y - ev.clientY, moved: false };
     b.setPointerCapture(ev.pointerId);
   });
   stage.addEventListener('pointermove', function (ev) {
     ptr.x = ev.clientX; ptr.y = ev.clientY;
+    if (turn && ev.pointerId === turn.id) {
+      yaw = turn.yaw + (ev.clientX - turn.x) * 0.008;
+      pitch = Math.max(-0.7, Math.min(0.9, turn.pitch + (ev.clientY - turn.y) * 0.005));
+      queueCloud(); return;
+    }
     if (down) {
       if (!down.moved && Math.abs(ev.clientX - down.x) + Math.abs(ev.clientY - down.y) > 5) { down.moved = true; drag = down.n; }
       if (drag) { drag.x = ev.clientX + down.ox; drag.y = ev.clientY + down.oy; }
@@ -305,12 +355,13 @@
     wake();
   });
   function up() {
+    if (turn) { turn = null; stage.classList.remove('turning'); return; }
     if (down && !down.moved) open(down.n.id);
     if (drag && drag.lvl === 1) { var c = center(); drag.ang = Math.atan2((drag.y - c.y) / H, (drag.x - c.x) / W); }
     down = null; drag = null; wake();
   }
   stage.addEventListener('pointerup', up);
-  stage.addEventListener('pointercancel', function () { down = null; drag = null; });
+  stage.addEventListener('pointercancel', function () { down = null; drag = null; turn = null; stage.classList.remove('turning'); });
   stage.addEventListener('pointerleave', function () { ptr.x = ptr.y = -9999; });
   stage.addEventListener('keydown', function (ev) {
     var b = ev.target.closest('.node');
@@ -342,13 +393,13 @@
   function open(id) {
     sel = byId[id]; fill(); highlight(); document.body.classList.add('open-panel');
     panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
-    wake();
+    wake(); queueCloud();
   }
   function close() {
     var was = sel; sel = null; highlight(); document.body.classList.remove('open-panel');
     panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true');
     if (was) was.el.focus({ preventScroll: true });
-    wake();
+    wake(); queueCloud();
   }
 
   /* ---------- language ---------- */
@@ -370,8 +421,8 @@
   setLang(q || (saved === 'en' ? 'en' : 'ru'));
   size(); seed();
   if (reduce) { for (var i = 0; i < 400; i++) step(1); }
-  render(); wake();
-  window.addEventListener('resize', function () { size(); wake(); });
+  render(); wake(); drawCloud();
+  window.addEventListener('resize', function () { size(); wake(); queueCloud(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { size(); wake(); });
 })();
 </script>
