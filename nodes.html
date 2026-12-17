@@ -93,7 +93,6 @@
   <div id="pbody"></div>
 </aside>
 
-<p class="hint" id="hint">Узлы можно таскать. Нажмите на узел, чтобы открыть. Дерево вращается, если тянуть его.</p>
 
 <script src="data/tree-points.js"></script>
 <script src="data/balqash-stack.js"></script>
@@ -440,7 +439,7 @@
       n.vx *= 0.82; n.vy *= 0.82;
       n.x += n.vx * dt; n.y += n.vy * dt;
       var ox = n.lvl === 0 ? n.w / 2 : n.lvl === 1 ? 16 : 12, py = n.h / 2 + 64;
-      var R = (sel && !mobile) ? W - 400 : W, B = (sel && mobile) ? H * 0.38 : H - 70;
+      var R = (sel && !mobile) ? W - 400 : W, B = (sel && mobile) ? H * 0.38 : H - 30;
       var xl = ox + 8, xr = Math.max(xl, R - 8 - bw(n) + ox);
       if (n.x < xl) { n.x = xl; n.vx *= -0.3; } if (n.x > xr) { n.x = xr; n.vx *= -0.3; }
       if (n.y < py) { n.y = py; n.vy *= -0.3; } if (n.y > B - n.h / 2 - (n.sh || 0)) { n.y = B - n.h / 2 - (n.sh || 0); n.vy *= -0.3; }
@@ -564,7 +563,6 @@
   function setLang(l) {
     lang = l;
     N.forEach(function (n) { n.el.querySelector('.lb').textContent = n[l].l; });
-    document.getElementById('hint').textContent = UI[l].hint;
     document.getElementById('close').setAttribute('aria-label', UI[l].close);
     stage.setAttribute('aria-label', UI[l].stage);
     document.documentElement.lang = l;
