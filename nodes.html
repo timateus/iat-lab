@@ -154,7 +154,8 @@
     ['iat', 'works', 't'], ['iat', 'people', 't'], ['iat', 'contact', 't'],
     ['research', 'mentoring', 't'], ['people', 'tim', 't'], ['people', 'tomiris', 't'],
     ['experiments', 'research', 'x'], ['experiments', 'works', 'x'], ['sprint', 'works', 'x'], ['sprint', 'shows', 'x'],
-    ['day', 'shows', 'x'], ['research', 'day', 'x'], ['works', 'shows', 'x'], ['mentoring', 'people', 'x']
+    ['day', 'shows', 'x'], ['research', 'day', 'x'], ['works', 'shows', 'x'], ['mentoring', 'people', 'x'],
+    ['experiments', 'sprint', 'x'], ['contact', 'people', 'x'], ['people', 'sprint', 'x'], ['contact', 'day', 'x']
   ];
   var UI = {
     ru: { hint: 'Узлы можно таскать. Нажмите на узел, чтобы открыть.', close: 'Закрыть', stage: 'Карта лаборатории', rel: 'Связано' },
@@ -184,6 +185,7 @@
     var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
     if (e[2] === 'x') ln.setAttribute('class', 'cross');
     e.a = a; e.b = b; e.ln = ln;
+    if (a.lvl !== 0 || ['experiments', 'research', 'people'].indexOf(b.id) >= 0) svg.appendChild(ln);
     a.nb.push(b); b.nb.push(a);
   });
 
