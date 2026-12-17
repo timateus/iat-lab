@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IAT — лаборатория медиаэкспериментов</title>
+<meta name="description" content="Interactive Art and Technology Club — онлайн-лаборатория медиаэкспериментов: эксперименты, исследования, хакатоны, конференция, выставки.">
+<meta name="theme-color" content="#f4f5f3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%234a2fe0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f4f5f3; --ink: #1b1b1b; --gray: #67645c; --line: #c9c7bf;
+    --red: #e8452a; --ptr: #4a2fe0; --yellow: #f2b632; --pink: #ee95b4; --blue: #2c4fb8; --green: #3f9b5a;
+    --panel: 400px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: var(--paper); color: var(--ink); font-family: 'Onest', 'Helvetica Neue', Arial, sans-serif; font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--yellow); }
+  a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+
+  header { position: fixed; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; gap: 16px; padding: 20px 24px; font-size: 15px; z-index: 20; pointer-events: none; }
+  header > * { pointer-events: auto; }
+  .links { display: flex; gap: 6px 20px; flex-wrap: wrap; justify-content: flex-end; }
+  .lang { display: inline-flex; gap: 2px; }
+  .lang button { font: inherit; color: var(--gray); background: none; border: 0; padding: 0 4px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; }
+  .open-panel .hint { opacity: 0; }
+  .open-panel header .links { margin-right: calc(var(--panel) - 4px); }
+  .hint { position: fixed; left: 24px; bottom: 20px; font-size: 13px; color: var(--gray); z-index: 20; max-width: 22em; }
+
+  #stage { position: fixed; inset: 0; touch-action: none; }
+  #edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #edges line { stroke: var(--line); stroke-width: 1; transition: stroke .3s, opacity .3s; }
+  #edges line.cross { stroke-dasharray: 3 5; }
+  #edges line.hot { stroke: var(--ptr); stroke-width: 1.5; }
+  .dim #edges line:not(.hot) { opacity: .35; }
+
+  .node { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; padding: 6px 8px; margin: 0; border: 0; background: none; font: inherit; color: var(--ink); cursor: grab; white-space: nowrap; user-select: none; -webkit-user-select: none; will-change: transform; transition: opacity .3s; }
+  .node:active { cursor: grabbing; }
+  .node .dot { flex: none; border-radius: 50%; background: var(--c, var(--ink)); transition: transform .25s; mix-blend-mode: multiply; box-shadow: -2px 0 0 rgba(255,30,120,.55), 2px 0 0 rgba(0,175,255,.55); }
+  .node .lb { transition: color .3s; background: rgba(244,245,243,.82); border-radius: 4px; padding: 0 3px; }
+  .node.l1 .dot { width: 16px; height: 16px; }
+  .node.l1 .lb { font-size: 19px; font-weight: 500; letter-spacing: -.01em; }
+  .node.l2 .dot { width: 9px; height: 9px; }
+  .node.l2 .lb { font-size: 14px; color: var(--gray); }
+  .node.root { flex-direction: column; gap: 8px; text-align: center; white-space: normal; }
+  .node.root .dot { width: 26px; height: 26px; }
+  .node.root .lb { font-family: 'Unbounded', 'Onest', sans-serif; font-size: clamp(18px, 2.2vw, 26px); line-height: 1.15; letter-spacing: -.02em; max-width: 9.5em; }
+  .node:hover .dot, .node.sel .dot { transform: scale(1.5); }
+  .node.sel .lb { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
+  .dim .node:not(.near) { opacity: .4; }
+
+  #panel { position: fixed; top: 0; right: 0; bottom: 0; width: var(--panel); max-width: 100%; background: rgba(244,245,243,.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-left: 1px solid var(--line); padding: 72px 28px 32px; overflow-y: auto; z-index: 15; transform: translateX(100%); transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+  #panel.open { transform: none; }
+  #panel .close { position: absolute; top: 18px; right: 20px; font: inherit; font-size: 15px; background: none; border: 0; color: var(--gray); cursor: pointer; padding: 4px; }
+  #panel .close:hover { color: var(--ink); }
+  #panel .kicker { font-size: 14px; color: var(--gray); margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  #panel .kicker i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); display: inline-block; }
+  #panel h2 { font-family: 'Unbounded', 'Onest', sans-serif; font-weight: 500; font-size: 28px; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 18px; }
+  #panel p { margin: 0 0 14px; }
+  #panel img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; margin: 0 0 18px; }
+  #panel dl { margin: 22px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; font-size: 15px; }
+  #panel dt { color: var(--gray); }
+  #panel dd { margin: 0; }
+  #panel .rel { margin: 26px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+  #panel .rel button { font: inherit; font-size: 14px; background: none; border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  #panel .rel button:hover { border-color: var(--ink); }
+  #panel .rel i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); display: inline-block; }
+
+  @media (max-width: 800px) {
+    header { padding: 16px; }
+    .hint { left: 16px; bottom: 14px; }
+    .open-panel header .links { margin-right: 0; }
+    #panel { top: auto; width: 100%; height: 62vh; border-left: 0; border-top: 1px solid var(--line); padding: 52px 20px 28px; transform: translateY(100%); }
+    #panel h2 { font-size: 24px; }
+    #panel img { width: 55%; }
+    .node.l1 .lb { font-size: 16px; }
+    .node.l2 .lb { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>IAT Club</div>
+  <div class="links"><a href="mailto:timnosov@gmail.com">Email</a><a href="https://t.me/star_makerr" target="_blank" rel="noopener">Telegram&nbsp;↗</a><span class="lang" role="group" aria-label="Язык / Language"><button type="button" data-lang="ru" aria-pressed="true">RU</button><button type="button" data-lang="en" aria-pressed="false">EN</button></span></div>
+</header>
+
+<main id="stage" aria-label="Карта лаборатории">
+  <svg id="edges" aria-hidden="true"></svg>
+</main>
+
+<aside id="panel" aria-live="polite" aria-hidden="true">
+  <button type="button" class="close" id="close">✕</button>
+  <div id="pbody"></div>
+</aside>
+
+<p class="hint" id="hint">Узлы можно таскать. Нажмите на узел, чтобы открыть.</p>
+
+<script>
+(function () {
+  /* ---------- content ---------- */
+  var N = [
+    { id: 'iat', lvl: 0, c: 'var(--ptr)',
+      ru: { l: 'IAT — лаборатория медиаэкспериментов', k: 'Interactive Art and Technology Club', t: 'Лаборатория медиаэкспериментов',
+            p: ['Онлайн-лаборатория, где пробуют, что получается на стыке искусства, науки и технологий.',
+                'Здесь ставят эксперименты с медиа, ведут свои исследования, собирают работы на хакатонах и показывают их — на выставках и на конференции.'] },
+      en: { l: 'IAT — a laboratory of media experiments', k: 'Interactive Art and Technology Club', t: 'A laboratory of media experiments',
+            p: ['An online lab for trying out what happens where art, science and technology meet.',
+                'We run media experiments, do our own research, build works at hackathons and show them at exhibitions and at a conference.'] } },
+
+    { id: 'experiments', lvl: 1, c: 'var(--red)',
+      ru: { l: 'Эксперименты', k: 'Лаборатория', t: 'Эксперименты', p: ['Короткие пробы с медиа: код, данные, звук, изображение, 3D, интерфейсы, устройства. Не всё должно получиться.'] },
+      en: { l: 'Experiments', k: 'The lab', t: 'Experiments', p: ['Short trials with media: code, data, sound, image, 3D, interfaces, devices. Not everything has to work.'] } },
+    { id: 'research', lvl: 1, c: 'var(--yellow)',
+      ru: { l: 'Исследования', k: 'Лаборатория', t: 'Исследования', p: ['Длинные art-science проекты участников: от вопроса до работы, которую можно показать.'] },
+      en: { l: 'Research', k: 'The lab', t: 'Research', p: ['Participants’ long-form art-science projects: from a question to a work that can be shown.'] } },
+    { id: 'mentoring', lvl: 2, c: 'var(--pink)',
+      ru: { l: 'Менторство', k: 'Исследования', t: 'Менторство', p: ['Исследование ведут вместе с ментором: общие встречи онлайн и разговоры один на один по проекту.'] },
+      en: { l: 'Mentoring', k: 'Research', t: 'Mentoring', p: ['Research is done together with a mentor: group meetings online and one-on-one talks about the project.'] } },
+    { id: 'sprint', lvl: 1, c: 'var(--blue)',
+      ru: { l: 'Хакатон', k: 'Хакатон', t: 'IAT Sprint',
+            p: ['Два дня, одна тема и команды, где художники работают вместе с инженерами и программистами. За выходные каждая команда собирает небольшую работу — объект, устройство, приложение или инсталляцию — и в конце показывает её остальным.',
+                'Можно прийти без команды и без готовой идеи. Команды собираются так, чтобы в каждой сошлись разные навыки.'],
+            d: [['Тема', '[объявим вместе с датой]'], ['Дата', '[уточняется]']] },
+      en: { l: 'Hackathon', k: 'Hackathon', t: 'IAT Sprint',
+            p: ['Two days, one theme and teams where artists work alongside engineers and programmers. Over a weekend each team builds a small work (an object, a device, an app or an installation) and shows it to everyone at the end.',
+                'You can come without a team or a ready idea. Teams are put together so that each one mixes different skills.'],
+            d: [['Theme', '[announced with the date]'], ['Date', '[to be announced]']] } },
+    { id: 'day', lvl: 1, c: 'var(--ptr)',
+      ru: { l: 'Конференция', k: 'Конференция', t: 'IAT Day',
+            p: ['Один день докладов, воркшопов, демо и живых перформансов. Участники лаборатории показывают свои исследования, а приглашённые художники, учёные и инженеры рассказывают, что они делают, как и что их в этом увлекает.',
+                'Генеративное искусство и креативный код, данные и карты, 3D и виртуальные миры, звук и интерактивные инсталляции — всё, где искусство встречается с наукой и технологиями.'],
+            d: [['Дата', '[уточняется]'], ['Место', '[уточняется]']] },
+      en: { l: 'Conference', k: 'Conference', t: 'IAT Day',
+            p: ['One day of talks, workshops, demos and live performances. Lab participants present their research, and invited artists, scientists and engineers share what they make, how they make it and what excites them about it.',
+                'Generative art and creative code, data and maps, 3D and virtual worlds, sound and interactive installations: everywhere art meets science and technology.'],
+            d: [['Date', '[to be announced]'], ['Venue', '[to be announced]']] } },
+    { id: 'shows', lvl: 1, c: 'var(--pink)',
+      ru: { l: 'Выставки', k: 'Показ', t: 'Выставки', p: ['Здесь показывается, что получилось: эксперименты, исследования и работы с хакатонов.'] },
+      en: { l: 'Exhibitions', k: 'Showing', t: 'Exhibitions', p: ['Where what came out of it gets shown: experiments, research and works from the hackathons.'] } },
+    { id: 'works', lvl: 1, c: 'var(--ink)',
+      ru: { l: 'Работы', k: 'Архив', t: 'Работы', p: ['Собственные работы лаборатории и участников. [Появятся здесь по мере того, как будут сделаны.]'] },
+      en: { l: 'Works', k: 'Archive', t: 'Works', p: ['Works by the lab and its participants. [They will appear here as they are made.]'] } },
+    { id: 'people', lvl: 1, c: 'var(--green)',
+      ru: { l: 'Люди', k: 'Люди', t: 'Люди', p: ['Лабораторию ведут Тимофей Носов и Томирис Кажымурат. Участники — школьники, студенты, художники и все, кому интересно.'] },
+      en: { l: 'People', k: 'People', t: 'People', p: ['The lab is run by Timofey Nosov and Tomiris Kazhmurat. Participants are school and university students, artists and anyone curious.'] } },
+    { id: 'contact', lvl: 1, c: 'var(--gray)',
+      ru: { l: 'Связаться', k: 'Контакты', t: 'Связаться', p: ['<a href="mailto:timnosov@gmail.com">timnosov@gmail.com</a> или <a href="https://t.me/star_makerr" target="_blank" rel="noopener">Telegram&nbsp;↗</a>'] },
+      en: { l: 'Contact', k: 'Contact', t: 'Contact', p: ['<a href="mailto:timnosov@gmail.com">timnosov@gmail.com</a> or <a href="https://t.me/star_makerr" target="_blank" rel="noopener">Telegram&nbsp;↗</a>'] } },
+
+    { id: 'tim', lvl: 2, c: 'var(--green)', img: 'img/timofey-nosov.jpg',
+      ru: { l: 'Тимофей Носов', k: 'Люди', t: 'Тимофей Носов', p: ['Инженер, исследователь и преподаватель. Несколько лет руководил командами аналитиков данных в Yandex и работал над Яндекс Картами, а сегодня делает образовательные программы на стыке технологий и искусства. Учился в Simon Fraser University.'] },
+      en: { l: 'Timofey Nosov', k: 'People', t: 'Timofey Nosov', p: ['Engineer, researcher and teacher. Led teams of data analysts at Yandex for several years and worked on Yandex Maps; now builds educational programs at the intersection of technology and art. Studied at Simon Fraser University.'] } },
+    { id: 'tomiris', lvl: 2, c: 'var(--green)', img: 'img/tomiris-kazhmurat.jpg',
+      ru: { l: 'Томирис Кажымурат', k: 'Люди', t: 'Томирис Кажымурат', p: ['Преподаватель искусства и дизайна, выпускница Cornell University (College of Architecture, Art and Planning) с международным опытом в арт-индустрии. Работала с современным искусством, участвовала в выставочных проектах, исследует пересечение искусства и технологий.'] },
+      en: { l: 'Tomiris Kazhmurat', k: 'People', t: 'Tomiris Kazhmurat', p: ['Art and design teacher, graduate of Cornell University (College of Architecture, Art and Planning) with international experience in the art industry. Has worked with contemporary art, taken part in exhibition projects, and explores the intersection of art and technology.'] } }
+  ];
+  // [a, b, kind]: 't' = tree, 'x' = cross link
+  var E = [
+    ['iat', 'experiments', 't'], ['iat', 'research', 't'], ['iat', 'sprint', 't'], ['iat', 'day', 't'], ['iat', 'shows', 't'],
+    ['iat', 'works', 't'], ['iat', 'people', 't'], ['iat', 'contact', 't'],
+    ['research', 'mentoring', 't'], ['people', 'tim', 't'], ['people', 'tomiris', 't'],
+    ['experiments', 'research', 'x'], ['experiments', 'works', 'x'], ['sprint', 'works', 'x'], ['sprint', 'shows', 'x'],
+    ['day', 'shows', 'x'], ['research', 'day', 'x'], ['works', 'shows', 'x'], ['mentoring', 'people', 'x']
+  ];
+  var UI = {
+    ru: { hint: 'Узлы можно таскать. Нажмите на узел, чтобы открыть.', close: 'Закрыть', stage: 'Карта лаборатории', rel: 'Связано' },
+    en: { hint: 'Drag the nodes around. Click a node to open it.', close: 'Close', stage: 'Map of the lab', rel: 'Related' }
+  };
+
+  /* ---------- setup ---------- */
+  var stage = document.getElementById('stage'), svg = document.getElementById('edges');
+  var panel = document.getElementById('panel'), pbody = document.getElementById('pbody');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lang = 'ru', byId = {}, sel = null;
+  var W = 0, H = 0, mobile = false;
+
+  N.forEach(function (n, i) {
+    byId[n.id] = n;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'node l' + n.lvl + (n.lvl === 0 ? ' root' : '');
+    b.style.setProperty('--c', n.c);
+    b.innerHTML = '<i class="dot"></i><span class="lb"></span>';
+    stage.appendChild(b);
+    n.el = b; n.vx = 0; n.vy = 0; n.ph = Math.random() * 6.28; n.nb = [];
+    n.m = n.lvl === 0 ? 4 : n.lvl === 1 ? 1.4 : 1;
+  });
+  E.forEach(function (e) {
+    var a = byId[e[0]], b = byId[e[1]];
+    var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    if (e[2] === 'x') ln.setAttribute('class', 'cross');
+    svg.appendChild(ln);
+    e.a = a; e.b = b; e.ln = ln;
+    a.nb.push(b); b.nb.push(a);
+  });
+
+  function center() { return { x: (sel && !mobile) ? (W - 400) / 2 : W / 2, y: (sel && mobile) ? H * 0.2 : H / 2 }; }
+  function scale() { return Math.max(0.55, Math.min(1.25, Math.min(W, H) / 820)); }
+
+  function size() {
+    W = window.innerWidth; H = window.innerHeight; mobile = window.matchMedia('(max-width: 800px)').matches;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    N.forEach(function (n) { n.w = n.el.offsetWidth; n.h = n.el.offsetHeight; });
+  }
+  function seed() {
+    var c = center(), s = scale(), l1 = N.filter(function (n) { return n.lvl === 1; });
+    byId.iat.x = c.x; byId.iat.y = c.y;
+    l1.forEach(function (n, i) {
+      var a = i / l1.length * 6.283 - 1.2;
+      n.x = c.x + Math.cos(a) * 230 * s; n.y = c.y + Math.sin(a) * 190 * s;
+    });
+    N.forEach(function (n) {
+      if (n.lvl !== 2) return;
+      var p = n.nb[0];
+      n.x = p.x + (Math.random() - 0.5) * 120 * s + (p.x - c.x) * 0.4; n.y = p.y + (Math.random() - 0.5) * 120 * s + (p.y - c.y) * 0.4;
+    });
+  }
+
+  /* ---------- physics ---------- */
+  var drag = null, ptr = { x: -9999, y: -9999 }, t = 0, energy = 1;
+  function step(dt) {
+    var c = center(), s = scale(), i, j, n, m;
+    for (i = 0; i < N.length; i++) {
+      n = N[i];
+      for (j = i + 1; j < N.length; j++) {
+        m = N[j];
+        var dx = n.x - m.x, dy = n.y - m.y, d2 = dx * dx + dy * dy + 0.01, d = Math.sqrt(d2);
+        var minD = (n.w + m.w) * 0.42 + 14 + ((n.lvl === 0 || m.lvl === 0) ? 70 : 0);
+        var f = 5200 * s * s / d2;
+        if (d < minD) f += (minD - d) * 0.6;
+        var fx = dx / d * f, fy = dy / d * f;
+        n.vx += fx / n.m; n.vy += fy / n.m; m.vx -= fx / m.m; m.vy -= fy / m.m;
+      }
+    }
+    E.forEach(function (e) {
+      var a = e.a, b = e.b, dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+      var rest = (e[2] === 'x' ? 260 : (a.lvl === 0 ? 215 : 95)) * s, k = e[2] === 'x' ? 0.004 : 0.03;
+      var f = (d - rest) * k, fx = dx / d * f, fy = dy / d * f;
+      a.vx += fx / a.m; a.vy += fy / a.m; b.vx -= fx / b.m; b.vy -= fy / b.m;
+    });
+    var e = 0;
+    N.forEach(function (n) {
+      var g = n.lvl === 0 ? 0.06 : 0.0025;
+      n.vx += (c.x - n.x) * g; n.vy += (c.y - n.y) * g;
+      if (!reduce) {
+        n.vx += Math.cos(t * 0.6 + n.ph) * 0.06; n.vy += Math.sin(t * 0.5 + n.ph * 1.3) * 0.06;
+        var qx = n.x - ptr.x, qy = n.y - ptr.y, qd = Math.sqrt(qx * qx + qy * qy);
+        if (qd < 110 && n !== drag) { var f = (1 - qd / 110) * 1.1; n.vx += qx / (qd || 1) * f; n.vy += qy / (qd || 1) * f; }
+      }
+      if (n === drag) { n.vx = n.vy = 0; return; }
+      n.vx *= 0.82; n.vy *= 0.82;
+      n.x += n.vx * dt; n.y += n.vy * dt;
+      var ox = n.lvl === 0 ? n.w / 2 : n.lvl === 1 ? 16 : 12, py = n.h / 2 + 64;
+      var R = (sel && !mobile) ? W - 400 : W, B = (sel && mobile) ? H * 0.38 : H - 70;
+      var xl = ox + 8, xr = Math.max(xl, R - 8 - n.w + ox);
+      if (n.x < xl) { n.x = xl; n.vx *= -0.3; } if (n.x > xr) { n.x = xr; n.vx *= -0.3; }
+      if (n.y < py) { n.y = py; n.vy *= -0.3; } if (n.y > B - n.h / 2) { n.y = B - n.h / 2; n.vy *= -0.3; }
+      e += Math.abs(n.vx) + Math.abs(n.vy);
+    });
+    energy = e;
+  }
+  function render() {
+    N.forEach(function (n) {
+      var ox = n.lvl === 0 ? n.w / 2 : 16, oy = n.lvl === 0 ? 20 : n.h / 2;
+      if (n.lvl === 2) ox = 12;
+      n.el.style.transform = 'translate3d(' + (n.x - ox).toFixed(1) + 'px,' + (n.y - oy).toFixed(1) + 'px,0)';
+    });
+    E.forEach(function (e) {
+      e.ln.setAttribute('x1', e.a.x.toFixed(1)); e.ln.setAttribute('y1', e.a.y.toFixed(1));
+      e.ln.setAttribute('x2', e.b.x.toFixed(1)); e.ln.setAttribute('y2', e.b.y.toFixed(1));
+    });
+  }
+  var raf = 0, last = 0;
+  function frame(ts) {
+    var dt = Math.min(2, last ? (ts - last) / 16.7 : 1); last = ts; t += dt * 0.016;
+    step(dt); render();
+    if (reduce && !drag && energy < 0.5) { raf = 0; return; }
+    raf = requestAnimationFrame(frame);
+  }
+  function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+
+  /* ---------- interaction ---------- */
+  var down = null;
+  stage.addEventListener('pointerdown', function (ev) {
+    var b = ev.target.closest('.node'); if (!b) return;
+    var n = N.filter(function (x) { return x.el === b; })[0];
+    down = { n: n, x: ev.clientX, y: ev.clientY, ox: n.x - ev.clientX, oy: n.y - ev.clientY, moved: false };
+    b.setPointerCapture(ev.pointerId);
+  });
+  stage.addEventListener('pointermove', function (ev) {
+    ptr.x = ev.clientX; ptr.y = ev.clientY;
+    if (down) {
+      if (!down.moved && Math.abs(ev.clientX - down.x) + Math.abs(ev.clientY - down.y) > 5) { down.moved = true; drag = down.n; }
+      if (drag) { drag.x = ev.clientX + down.ox; drag.y = ev.clientY + down.oy; }
+    }
+    wake();
+  });
+  function up() { if (down && !down.moved) open(down.n.id); down = null; drag = null; wake(); }
+  stage.addEventListener('pointerup', up);
+  stage.addEventListener('pointercancel', function () { down = null; drag = null; });
+  stage.addEventListener('pointerleave', function () { ptr.x = ptr.y = -9999; });
+  stage.addEventListener('keydown', function (ev) {
+    var b = ev.target.closest('.node');
+    if (b && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); open(N.filter(function (x) { return x.el === b; })[0].id); }
+  });
+  document.getElementById('close').addEventListener('click', function () { close(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && sel) close(); });
+  pbody.addEventListener('click', function (ev) { var r = ev.target.closest('[data-go]'); if (r) open(r.getAttribute('data-go')); });
+
+  function highlight() {
+    document.body.classList.toggle('dim', !!sel);
+    N.forEach(function (n) {
+      var near = sel && (n === sel || sel.nb.indexOf(n) >= 0);
+      n.el.classList.toggle('near', !!near); n.el.classList.toggle('sel', n === sel);
+    });
+    E.forEach(function (e) { e.ln.classList.toggle('hot', !!sel && (e.a === sel || e.b === sel)); });
+  }
+  function fill() {
+    if (!sel) return;
+    var D = sel[lang], h = '<p class="kicker" style="--c:' + sel.c + '"><i></i>' + D.k + '</p><h2>' + D.t + '</h2>';
+    if (sel.img) h += '<img src="' + sel.img + '" alt="' + D.t + '" width="900" height="900">';
+    D.p.forEach(function (p) { h += '<p>' + p + '</p>'; });
+    if (D.d) { h += '<dl>'; D.d.forEach(function (r) { h += '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }); h += '</dl>'; }
+    h += '<ul class="rel" aria-label="' + UI[lang].rel + '">';
+    sel.nb.forEach(function (m) { h += '<li><button type="button" data-go="' + m.id + '" style="--c:' + m.c + '"><i></i>' + m[lang].l + '</button></li>'; });
+    h += '</ul>';
+    pbody.innerHTML = h;
+  }
+  function open(id) {
+    sel = byId[id]; fill(); highlight(); document.body.classList.add('open-panel');
+    panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
+    sel.vx += (Math.random() - 0.5) * 6; sel.vy += (Math.random() - 0.5) * 6;
+    wake();
+  }
+  function close() {
+    var was = sel; sel = null; highlight(); document.body.classList.remove('open-panel');
+    panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true');
+    if (was) was.el.focus({ preventScroll: true });
+    wake();
+  }
+
+  /* ---------- language ---------- */
+  function setLang(l) {
+    lang = l;
+    N.forEach(function (n) { n.el.querySelector('.lb').textContent = n[l].l; });
+    document.getElementById('hint').textContent = UI[l].hint;
+    document.getElementById('close').setAttribute('aria-label', UI[l].close);
+    stage.setAttribute('aria-label', UI[l].stage);
+    document.documentElement.lang = l;
+    [].forEach.call(document.querySelectorAll('.lang button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === l ? 'true' : 'false'); });
+    try { localStorage.setItem('iat-lang', l); } catch (e) {}
+    size(); fill(); wake();
+  }
+  [].forEach.call(document.querySelectorAll('.lang button'), function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); }); });
+
+  var q = (location.search.match(/[?&]lang=(ru|en)/) || [])[1], saved = null;
+  try { saved = localStorage.getItem('iat-lang'); } catch (e) {}
+  setLang(q || (saved === 'en' ? 'en' : 'ru'));
+  size(); seed();
+  if (reduce) { for (var i = 0; i < 400; i++) step(1); }
+  render(); wake();
+  window.addEventListener('resize', function () { size(); wake(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { size(); wake(); });
+})();
+</script>
+</body>
+</html>
