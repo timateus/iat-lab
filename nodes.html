@@ -147,14 +147,14 @@
       en: { l: 'Contact', k: 'Contact', t: 'Contact', p: ['<a href="mailto:timnosov@gmail.com">timnosov@gmail.com</a> or <a href="https://t.me/star_makerr" target="_blank" rel="noopener">Telegram&nbsp;↗</a>'] } },
 
     { id: 'tree', lvl: 2, c: 'var(--ink)', img: 'img/tree-scan.jpg',
-      ru: { l: 'Скан дерева', k: 'Эксперименты', t: 'Скан дерева', p: ['Облако точек дерева, восстановленное из 387 кадров видео методом structure-from-motion. Видны ствол и ветвление кроны.'], d: [['Метод', 'фотограмметрия (SfM), облако точек'], ['Кадров', '387'], ['Дата', 'декабрь 2026']] },
-      en: { l: 'Tree scan', k: 'Experiments', t: 'Tree scan', p: ['A point cloud of a tree reconstructed from 387 video frames with structure-from-motion. The trunk and the branching of the crown are visible.'], d: [['Method', 'photogrammetry (SfM), point cloud'], ['Frames', '387'], ['Date', 'December 2026']] } },
+      ru: { l: 'Экологические симуляции', k: 'Архив', t: 'Экологические симуляции', p: ['Облако точек дерева, восстановленное из 387 кадров видео методом structure-from-motion. Видны ствол и ветвление кроны.'], d: [['Метод', 'фотограмметрия (SfM), облако точек'], ['Кадров', '387'], ['Дата', 'декабрь 2026']] },
+      en: { l: 'Ecological simulations', k: 'Archive', t: 'Ecological simulations', p: ['A point cloud of a tree reconstructed from 387 video frames with structure-from-motion. The trunk and the branching of the crown are visible.'], d: [['Method', 'photogrammetry (SfM), point cloud'], ['Frames', '387'], ['Date', 'December 2026']] } },
     { id: 'stack', lvl: 2, c: 'var(--ink)',
-      ru: { l: 'Балхаш, stack', k: 'Эксперименты', t: 'Балхаш, stack',
+      ru: { l: 'Геопространственное моделирование', k: 'Эксперименты', t: 'Геопространственное моделирование',
             p: ['Маленькая версия режима stack из water3d: слои карты бассейна озера Балхаш лежат друг на друге одной картой и по нажатию раскладываются по этажам — бассейн, население, глубина озера, реки. Нажмите на стопку ещё раз, чтобы сложить.',
                 '<a href="https://water3d.timnosov.com/balqash-lake" target="_blank" rel="noopener">water3d.timnosov.com/balqash-lake&nbsp;↗</a>'],
             d: [['Данные', 'HydroSHEDS, GHS-POP (JRC), OpenStreetMap'], ['Оригинал', 'water3d, 3D-карта с рельефом']] },
-      en: { l: 'Balqash, stack', k: 'Experiments', t: 'Balqash, stack',
+      en: { l: 'Geospatial modeling', k: 'Experiments', t: 'Geospatial modeling',
             p: ['A small version of the stack mode from water3d: the map layers of the Lake Balqash basin lie on top of each other as one map and, when pressed, spread out into floors: basin, population, lake depth, rivers. Press the stack again to fold it.',
                 '<a href="https://water3d.timnosov.com/balqash-lake" target="_blank" rel="noopener">water3d.timnosov.com/balqash-lake&nbsp;↗</a>'],
             d: [['Data', 'HydroSHEDS, GHS-POP (JRC), OpenStreetMap'], ['Original', 'water3d, a 3D map with terrain']] } },
@@ -169,7 +169,7 @@
   var E = [
     ['iat', 'experiments', 't'], ['iat', 'research', 't'], ['iat', 'sprint', 't'], ['iat', 'day', 't'], ['iat', 'shows', 't'],
     ['iat', 'works', 't'], ['iat', 'people', 't'], ['iat', 'contact', 't'],
-    ['research', 'mentoring', 't'], ['experiments', 'tree', 't'], ['experiments', 'stack', 't'], ['people', 'tim', 't'], ['people', 'tomiris', 't'],
+    ['research', 'mentoring', 't'], ['works', 'tree', 't'], ['experiments', 'stack', 't'], ['people', 'tim', 't'], ['people', 'tomiris', 't'],
     ['experiments', 'research', 'x'], ['experiments', 'works', 'x'], ['sprint', 'works', 'x'], ['sprint', 'shows', 'x'],
     ['day', 'shows', 'x'], ['research', 'day', 'x'], ['works', 'shows', 'x'], ['mentoring', 'people', 'x'],
     ['experiments', 'sprint', 'x'], ['contact', 'people', 'x'], ['people', 'sprint', 'x'], ['contact', 'day', 'x']
@@ -211,6 +211,7 @@
     var c = center(), aw = (sel && !mobile) ? W - 400 : W, ah = (sel && mobile) ? H * 0.38 : H;
     var rx = Math.max(110, aw * 0.5 - 150), ry = Math.max(90, ah * 0.5 - 110);
     out.x = c.x + Math.cos(n.ang) * rx - 30; out.y = c.y + Math.sin(n.ang) * ry;
+    if (n.id === 'works' && byId.tree) out.y = Math.min(out.y, ah - 70 - (byId.tree.h || 0) - (byId.tree.sh || 0) - 40);
   }
   function scale() { return Math.max(0.55, Math.min(1.25, Math.min(W, H) / 820)); }
 
@@ -374,6 +375,7 @@
     N.forEach(function (n) {
       if (n.lvl === 1) { home(n, hm); n.vx += (hm.x - n.x) * 0.02; n.vy += (hm.y - n.y) * 0.02; }
       else if (n.lvl === 0) { n.vx += (c.x - n.x) * 0.06; n.vy += (c.y - n.y) * 0.06; }
+      if (n.id === 'tree') { var wk = byId.works; n.vx += (wk.x + 4 - n.x) * 0.05; n.vy += (wk.y + wk.h / 2 + 24 - n.y) * 0.05; }
       if (false) {
         n.vx += Math.cos(t * 0.6 + n.ph) * 0.06; n.vy += Math.sin(t * 0.5 + n.ph * 1.3) * 0.06;
         var qx = n.x - ptr.x, qy = n.y - ptr.y, qd = Math.sqrt(qx * qx + qy * qy);
