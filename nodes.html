@@ -493,13 +493,15 @@
       m.sw = on ? PW + 4 : 0; m.sh = on ? Math.round(PW * 1086 / 1448) : 0;
     });
   }
+  var imgOn = null;
   function open(id) {
-    sel = byId[id]; showImg(sel); fill(); highlight(); document.body.classList.add('open-panel');
+    if (NODE_IMG[id]) { imgOn = imgOn === byId[id] ? null : byId[id]; showImg(imgOn); wake(); return; }  // picture only, no side panel
+    sel = byId[id]; fill(); highlight(); document.body.classList.add('open-panel');
     panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
     wake(); queueCloud();
   }
   function close() {
-    var was = sel; sel = null; showImg(null); highlight(); document.body.classList.remove('open-panel');
+    var was = sel; sel = null; highlight(); document.body.classList.remove('open-panel');
     panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true');
     if (was) was.el.focus({ preventScroll: true });
     wake(); queueCloud();
