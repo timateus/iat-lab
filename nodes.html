@@ -44,7 +44,19 @@
   .node.root .dot { display: none; }
   .node .stackcv, .node .treecv { position: absolute; left: 4px; top: 100%; display: block; cursor: pointer; }
   .node .treecv { cursor: grab; }
-  .node .spiralcv { position: absolute; left: 4px; top: 100%; display: block; border-radius: 10px; cursor: pointer; }
+  /* live-coding screen (Strudel REPL in the CutiePi theme): grey and still until pressed */
+  .node .live { position: absolute; left: 4px; top: 100%; width: 170px; background: #fff; border: 1px solid #e3cbe6; border-radius: 6px; overflow: hidden; cursor: pointer; text-align: left; font: 6.1px/1.55 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: #5c019a; filter: grayscale(1); transition: filter .3s; }
+  .node .live > * { opacity: .55; transition: opacity .3s; }
+  .node .live.on { filter: none; }
+  .node .live.on > * { opacity: 1; }
+  .node .live .bar { display: flex; justify-content: space-between; padding: 2px 5px; background: #fee1ff; font-weight: 600; }
+  .node .live .bar em { font-style: normal; font-weight: 400; }
+  .node .live pre { margin: 0; padding: 4px 5px 2px; font: inherit; white-space: pre; }
+  .node .live .k { color: #5c019a; } .node .live .q { color: #7fae2a; } .node .live .m { color: #d19a66; } .node .live .v { color: #e070ef; } .node .live .c { color: #97a1b7; }
+  .node .live .tk { border-radius: 2px; }
+  .node .live .tk.hit { background: #fee1ff; outline: 1px solid #5c019a; }
+  .node .live canvas { display: block; width: 100%; height: 16px; }
+  @media (max-width: 800px) { .node .live { width: 110px; font-size: 3.95px; } .node .live canvas { height: 11px; } }
   .node .nodeimg { position: absolute; left: 4px; top: 100%; display: none; height: auto; }
   .node.show-img .nodeimg { display: block; }
   .node .treecv.turning { cursor: grabbing; }
@@ -152,23 +164,23 @@
       ru: { l: 'Экологические симуляции', k: 'Архив', t: 'Экологические симуляции', p: ['Облако точек дерева, восстановленное из 387 кадров видео методом structure-from-motion. Видны ствол и ветвление кроны.'], d: [['Метод', 'фотограмметрия (SfM), облако точек'], ['Кадров', '387'], ['Дата', 'декабрь 2026']] },
       en: { l: 'Ecological simulations', k: 'Archive', t: 'Ecological simulations', p: ['A point cloud of a tree reconstructed from 387 video frames with structure-from-motion. The trunk and the branching of the crown are visible.'], d: [['Method', 'photogrammetry (SfM), point cloud'], ['Frames', '387'], ['Date', 'December 2026']] } },
     { id: 'stack', lvl: 2, c: 'var(--ink)',
-      ru: { l: 'Геопространственное моделирование', k: 'Эксперименты', t: 'Геопространственное моделирование',
+      ru: { l: 'Геопространственное моделирование', k: 'Исследования', t: 'Геопространственное моделирование',
             p: ['Маленькая версия режима stack из water3d: слои карты бассейна озера Балхаш лежат друг на друге одной картой и по нажатию раскладываются по этажам — бассейн, население, глубина озера, реки. Нажмите на стопку ещё раз, чтобы сложить.',
                 '<a href="https://water3d.timnosov.com/balqash-lake" target="_blank" rel="noopener">water3d.timnosov.com/balqash-lake&nbsp;↗</a>'],
             d: [['Данные', 'HydroSHEDS, GHS-POP (JRC), OpenStreetMap'], ['Оригинал', 'water3d, 3D-карта с рельефом']] },
-      en: { l: 'Geospatial modeling', k: 'Experiments', t: 'Geospatial modeling',
+      en: { l: 'Geospatial modeling', k: 'Research', t: 'Geospatial modeling',
             p: ['A small version of the stack mode from water3d: the map layers of the Lake Balqash basin lie on top of each other as one map and, when pressed, spread out into floors: basin, population, lake depth, rivers. Press the stack again to fold it.',
                 '<a href="https://water3d.timnosov.com/balqash-lake" target="_blank" rel="noopener">water3d.timnosov.com/balqash-lake&nbsp;↗</a>'],
             d: [['Data', 'HydroSHEDS, GHS-POP (JRC), OpenStreetMap'], ['Original', 'water3d, a 3D map with terrain']] } },
     { id: 'strudel', lvl: 2, c: 'var(--pink)',
-      ru: { l: 'Live-coding: техно', k: 'Эксперименты', t: 'Live-coding: техно',
+      ru: { l: 'Музыка + код', k: 'Выставки', t: 'Музыка + код',
             p: ['Техно-трек на 132 BPM, который пишется кодом прямо в браузере, в Strudel. Бочка и хэты TR-909, acid-бас на пиле с плавающим фильтром, аккорды supersaw. Визуал на Hydra пульсирует в такт бочке.',
-                'Спираль под узлом сделана по образцу виджета <code>._spiral()</code> из Strudel: один виток — один такт, каждая нота арпеджио загорается на витке, когда звучит, а точка в центре бьёт в такт бочке.',
+                'Под узлом — маленький экран REPL в теме CutiePi. Нажмите на него: он раскрасится, включится звук, а куски мини-нотации будут подсвечиваться в момент, когда звучат, как в самом Strudel. Нажмите ещё раз — стоп. Звук здесь собран на WebAudio по тем же паттернам; полная версия трека — в Strudel.',
                 '<a href="https://strudel.cc" target="_blank" rel="noopener">strudel.cc&nbsp;↗</a>'],
             d: [['Темп', '132 BPM'], ['Инструменты', 'Strudel, Hydra'], ['Тема', 'CutiePi']] },
-      en: { l: 'Live-coding: techno', k: 'Experiments', t: 'Live-coding: techno',
+      en: { l: 'Music + code', k: 'Exhibitions', t: 'Music + code',
             p: ['A 132 BPM techno track written as code right in the browser, in Strudel. TR-909 kick and hats, an acid bass on a saw wave with a drifting filter, supersaw chords. A Hydra visual pulses with the kick.',
-                'The spiral under the node follows Strudel’s <code>._spiral()</code> widget: one turn is one bar, each arpeggio note lights up on the turn while it plays, and the dot in the middle beats with the kick.',
+                'Under the node is a small REPL screen in the CutiePi theme. Press it: it turns colour, the sound starts, and pieces of the mini-notation light up the moment they play, as in Strudel itself. Press again to stop. The sound here is built with WebAudio from the same patterns; the full track is in Strudel.',
                 '<a href="https://strudel.cc" target="_blank" rel="noopener">strudel.cc&nbsp;↗</a>'],
             d: [['Tempo', '132 BPM'], ['Tools', 'Strudel, Hydra'], ['Theme', 'CutiePi']] } },
     { id: 'tim', lvl: 2, c: 'var(--green)', img: 'img/timofey-nosov.jpg',
@@ -182,7 +194,7 @@
   var E = [
     ['iat', 'experiments', 't'], ['iat', 'research', 't'], ['iat', 'sprint', 't'], ['iat', 'day', 't'], ['iat', 'shows', 't'],
     ['iat', 'works', 't'], ['iat', 'people', 't'], ['iat', 'contact', 't'],
-    ['research', 'mentoring', 't'], ['works', 'tree', 't'], ['experiments', 'stack', 't'], ['experiments', 'strudel', 't'], ['people', 'tim', 't'], ['people', 'tomiris', 't'],
+    ['research', 'mentoring', 't'], ['works', 'tree', 't'], ['research', 'stack', 't'], ['shows', 'strudel', 't'], ['people', 'tim', 't'], ['people', 'tomiris', 't'],
     ['experiments', 'research', 'x'], ['experiments', 'works', 'x'], ['sprint', 'works', 'x'], ['sprint', 'shows', 'x'],
     ['day', 'shows', 'x'], ['research', 'day', 'x'], ['works', 'shows', 'x'], ['mentoring', 'people', 'x'],
     ['experiments', 'sprint', 'x'], ['contact', 'people', 'x'], ['people', 'sprint', 'x'], ['contact', 'day', 'x']
@@ -225,6 +237,7 @@
     var rx = Math.max(110, aw * 0.5 - 150), ry = Math.max(90, ah * 0.5 - 110);
     out.x = c.x + Math.cos(n.ang) * rx - 30; out.y = c.y + Math.sin(n.ang) * ry;
     if (n.id === 'works' && byId.tree) out.y = Math.min(out.y, ah - 70 - (byId.tree.h || 0) - (byId.tree.sh || 0) - 40);
+    if (n.id === 'shows' && byId.strudel) out.y = Math.min(out.y, ah - 70 - (byId.strudel.h || 0) - (byId.strudel.sh || 0) - 30);
   }
   function scale() { return Math.max(0.55, Math.min(1.25, Math.min(W, H) / 820)); }
 
@@ -234,7 +247,7 @@
     N.forEach(function (n) { n.w = n.el.offsetWidth; n.h = n.el.offsetHeight; });
     if (stk.cv) { byId.stack.sw = stk.cw + 4; byId.stack.sh = stk.ch; drawStack(); }
     if (cloud) { byId.tree.sw = TS + 4; byId.tree.sh = TS; }
-    if (spr.cv) { byId.strudel.sw = spr.S + 4; byId.strudel.sh = spr.S; }
+    if (live.el) { byId.strudel.sw = live.el.offsetWidth + 4; byId.strudel.sh = live.el.offsetHeight; }
   }
   function seed() {
     var c = center(), s = scale(), l1 = N.filter(function (n) { return n.lvl === 1; });
@@ -356,44 +369,104 @@
     if (!stk.raf) { stk.last = 0; stk.raf = requestAnimationFrame(stepStack); }
   }
 
-  /* ---------- live-coding spiral (after Strudel's ._spiral, CutiePi colours): one turn = one bar at 132 BPM ---------- */
-  var spr = { cv: null, S: window.matchMedia('(max-width: 800px)').matches ? 84 : 120, raf: 0 };
+  /* ---------- live-coding screen: Strudel-like code, pressed = colour + highlights + WebAudio sound at 132 BPM ---------- */
+  var CY = 4 * 60 / 132;   // one cycle = one bar of 4 beats
+  function tk(txt, r, a, b, p) { return '<span class="tk" data-r="' + r + '" data-a="' + a + '" data-b="' + b + '"' + (p != null ? ' data-p="' + p + '"' : '') + '>' + txt + '</span>'; }
+  var LIVE_CODE = [
+    '<span class="k">setcpm</span>(<span class="m">132</span>/<span class="m">4</span>)',
+    '<span class="v">$</span>: <span class="k">s</span>(<span class="q">"' + tk('bd', 4, 0, .5) + '*4"</span>).<span class="k">bank</span>(<span class="q">"tr909"</span>)',
+    '<span class="v">$</span>: <span class="k">s</span>(<span class="q">"~ ' + tk('cp', 2, .5, 1) + ' ~ ' + tk('cp', 2, .5, 1) + '"</span>).<span class="k">room</span>(<span class="m">.3</span>)',
+    '<span class="v">$</span>: <span class="k">s</span>(<span class="q">"[~ ' + tk('hh', 4, .5, 1) + ']*4"</span>).<span class="k">gain</span>(<span class="m">.5</span>)',
+    '<span class="v">$</span>: <span class="k">note</span>(<span class="q">"' + tk('c2', 1, 0, .25) + ' [~ ' + tk('c3', 1, .375, .5) + '] ' + tk('eb2', 1, .5, .75) + ' ' + tk('g1', 1, .75, 1) + '"</span>)',
+    '  .<span class="k">s</span>(<span class="q">"sawtooth"</span>).<span class="k">lpf</span>(<span class="v">sine</span>.<span class="k">range</span>(<span class="m">300</span>,<span class="m">1500</span>))',
+    '<span class="v">$</span>: <span class="k">n</span>(<span class="q">"' + tk('0', 1, 0, .25) + ' [' + tk('2', 1, .25, .375) + ' ' + tk('4', 1, .375, .5) + '] &lt;' + tk('7', 1, .5, .75, 0) + ' ' + tk('9', 1, .5, .75, 1) + '&gt; ' + tk('4', 1, .75, 1) + '"</span>)',
+    '  .<span class="k">scale</span>(<span class="q">"C5:minor"</span>).<span class="k">delay</span>(<span class="m">.35</span>)'
+  ];
+  var live = { el: null, on: false, ctx: null, raf: 0, timer: 0 };
   (function () {
-    var cv = document.createElement('canvas'); cv.className = 'spiralcv'; cv.setAttribute('aria-hidden', 'true');
-    cv.style.width = cv.style.height = spr.S + 'px'; byId.strudel.el.appendChild(cv); spr.cv = cv;
+    var el = document.createElement('div'); el.className = 'live'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<div class="bar"><span>◎ strudel</span><em>▶ play</em></div><pre>' + LIVE_CODE.join('\n') + '</pre><canvas></canvas>';
+    byId.strudel.el.appendChild(el); live.el = el; live.tks = [].slice.call(el.querySelectorAll('.tk')); live.cv = el.querySelector('canvas'); live.btn = el.querySelector('em');
   })();
-  var SPR_COL = ['#ff69b4', '#da70d6', '#ee82ee', '#dda0dd'];
-  function sprNotes(c) {   // n("<0 2 4 [7 9]> [4 7]*2") with degradeBy(0.3), made deterministic per bar
-    var ev = c % 4 === 3 ? [[0, .25], [.25, .5]] : [[0, .5]];
-    for (var i = 0; i < 4; i++) ev.push([.5 + i * .125, .625 + i * .125]);
-    return ev.filter(function (e, i) { var h = Math.sin(c * 91.7 + i * 12.9) * 43758.5; return i === 0 || h - Math.floor(h) > 0.3; });
+  function liveScope() {
+    var cv = live.cv, dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.offsetWidth, h = cv.offsetHeight, g = cv.getContext('2d');
+    if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.strokeStyle = '#5c019a'; g.lineWidth = 1.2; g.beginPath();
+    if (live.on && live.an) {
+      var d = live.buf; live.an.getByteTimeDomainData(d);
+      for (var i = 0; i < d.length; i++) { var x = i / (d.length - 1) * w, y = h / 2 + (d[i] - 128) / 128 * h * 0.9; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+    } else { g.moveTo(0, h / 2); g.lineTo(w, h / 2); }
+    g.stroke();
   }
-  function drawSpiral(ts) {
-    var cv = spr.cv, S = spr.S, dpr = Math.min(2, window.devicePixelRatio || 1), g = cv.getContext('2d');
-    if (cv.width !== S * dpr) { cv.width = cv.height = S * dpr; }
-    var now = reduce ? 2.6 : (ts || performance.now()) / 1000 * 132 / 60 / 4;   // time in bars
-    var back = 2.6, fwd = 0.7, r0 = S * 0.12, r1 = S * 0.47, cx = S / 2, cy = S / 2;
-    function pt(t) { var r = r0 + (t - now + back) / (back + fwd) * (r1 - r0), a = t * 6.2832 - 1.5708; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }
-    function arc(b, e) { g.beginPath(); for (var t = b, k = 0; t <= e + 1e-6; t += 0.01, k++) { var p = pt(Math.min(t, e)); if (k) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); } g.stroke(); }
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = '#fbeaf6'; g.fillRect(0, 0, S, S);
-    g.lineCap = 'round'; g.lineWidth = 1; g.strokeStyle = 'rgba(123,44,191,.12)'; arc(now - back, now + fwd);
-    g.lineWidth = Math.max(4, S * 0.06);
-    for (var c = Math.floor(now - back); c <= Math.floor(now + fwd); c++) {
-      sprNotes(c).forEach(function (e) {
-        var b = Math.max(c + e[0], now - back), en = Math.min(c + e[1] - 0.012, now + fwd); if (en <= b) return;
-        var on = c + e[0] <= now && now < c + e[1];
-        g.globalAlpha = on ? 1 : (c + e[1] < now ? 0.75 : 0.5);
-        g.strokeStyle = on ? SPR_COL[((c % 4) + 4) % 4] : '#f2bfe0'; arc(b, en);
-      });
+  function liveFrame() {
+    var x = live.ctx, pos = (x.currentTime - (x.outputLatency || x.baseLatency || 0) - live.t0) / CY;
+    live.tks.forEach(function (t) {
+      var r = +t.dataset.r, f = ((pos * r) % 1 + 1) % 1, p = t.dataset.p, hit = pos >= 0 && f >= +t.dataset.a && f < +t.dataset.b;
+      if (p != null) hit = hit && Math.floor(pos) % 2 === +p;
+      t.classList.toggle('hit', hit);
+    });
+    liveScope(); live.raf = requestAnimationFrame(liveFrame);
+  }
+  // --- tiny WebAudio rendition of the patterns on screen ---
+  function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function env(g, t, peak, a, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+  function voice(type, t, out) {
+    var x = live.ctx, M = live.master, g = x.createGain(), o, f;
+    if (type === 'kick') { o = x.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12); env(g, t, 0.9, 0.003, 0.32); o.connect(g); }
+    else { o = x.createBufferSource(); o.buffer = live.noise; f = x.createBiquadFilter();
+      if (type === 'cp') { f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 0.9; env(g, t, 0.55, 0.002, 0.16); }
+      else { f.type = 'highpass'; f.frequency.value = 7500; env(g, t, 0.18, 0.001, 0.05); }
+      o.connect(f); f.connect(g); }
+    g.connect(out || M); o.start(t); o.stop(t + 0.4);
+  }
+  function tone(kind, m, t, cyc) {
+    var x = live.ctx, o = x.createOscillator(), g = x.createGain(), f = x.createBiquadFilter();
+    if (kind === 'bass') {
+      o.type = 'sawtooth'; f.type = 'lowpass'; f.Q.value = 11;
+      var cut = 300 + 1200 * (0.5 + 0.5 * Math.sin(cyc * 0.9));
+      f.frequency.setValueAtTime(cut * 2.4, t); f.frequency.exponentialRampToValueAtTime(cut, t + 0.12);
+      env(g, t, 0.32, 0.004, 0.22); o.connect(f); f.connect(g); g.connect(live.master);
+    } else {
+      o.type = 'triangle'; env(g, t, 0.14, 0.004, 0.16); o.connect(g); g.connect(live.master); g.connect(live.dly);
     }
-    g.globalAlpha = 1;
-    var ph = pt(now), a = now * 6.2832 - 1.5708;   // playhead
-    g.strokeStyle = '#7b2cbf'; g.lineWidth = 2; g.beginPath();
-    g.moveTo(ph[0] - Math.cos(a) * S * 0.05, ph[1] - Math.sin(a) * S * 0.05); g.lineTo(ph[0] + Math.cos(a) * S * 0.05, ph[1] + Math.sin(a) * S * 0.05); g.stroke();
-    var beat = (now * 4) % 1, kr = S * (0.035 + 0.045 * Math.pow(1 - beat, 3));   // kick on every beat
-    g.fillStyle = '#7b2cbf'; g.beginPath(); g.arc(cx, cy, kr, 0, 6.2832); g.fill();
-    spr.raf = reduce ? 0 : requestAnimationFrame(drawSpiral);
+    o.frequency.value = mtof(m); o.start(t); o.stop(t + 0.5);
+  }
+  function liveCycle(c, t) {
+    var q = CY / 4;
+    for (var i = 0; i < 4; i++) { voice('kick', t + i * q); voice('hh', t + i * q + q / 2); }
+    voice('cp', t + q); voice('cp', t + 3 * q);
+    [[0, 36], [.375, 48], [.5, 39], [.75, 31]].forEach(function (e) { tone('bass', e[1], t + e[0] * CY, c); });
+    [[0, 72], [.25, 75], [.375, 79], [.5, c % 2 ? 87 : 84], [.75, 79]].forEach(function (e) { tone('arp', e[1], t + e[0] * CY, c); });
+  }
+  function liveSched() {
+    var ahead = live.ctx.currentTime + 0.2;
+    while (live.t0 + live.next * CY < ahead) { liveCycle(live.next, live.t0 + live.next * CY); live.next++; }
+  }
+  function toggleLive() {
+    if (!live.on) {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      if (!live.ctx) {
+        var x = live.ctx = new AC(), n = x.sampleRate, b = x.createBuffer(1, n, n), d = b.getChannelData(0);
+        for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+        live.noise = b;
+      }
+      var x = live.ctx; x.resume();
+      // a fresh output chain each time, so notes scheduled before a stop never sound again
+      live.master = x.createGain(); live.master.gain.value = 0.8;
+      var comp = x.createDynamicsCompressor(); live.an = x.createAnalyser(); live.an.fftSize = 512; live.buf = new Uint8Array(live.an.fftSize);
+      live.dly = x.createDelay(1); live.dly.delayTime.value = CY * 3 / 16;
+      var fb = x.createGain(); fb.gain.value = 0.35; live.dly.connect(fb); fb.connect(live.dly); live.dly.connect(live.master);
+      live.master.connect(comp); comp.connect(live.an); live.an.connect(x.destination); live.out = live.an;
+      live.t0 = x.currentTime + 0.08; live.next = 0; live.on = true;
+      liveSched(); live.timer = setInterval(liveSched, 40); live.raf = requestAnimationFrame(liveFrame);
+    } else {
+      live.on = false; clearInterval(live.timer); cancelAnimationFrame(live.raf);
+      if (live.out) live.out.disconnect();
+      live.tks.forEach(function (t) { t.classList.remove('hit'); });
+      liveScope();
+    }
+    live.el.classList.toggle('on', live.on);
+    live.btn.textContent = live.on ? '■ stop' : '▶ play';
   }
 
   /* ---------- physics ---------- */
@@ -412,7 +485,8 @@
         // label boxes must not overlap: push apart along the axis of least overlap
         var bx = (n.x - ox(n) + bw(n) / 2) - (m.x - ox(m) + bw(m) / 2), by = dy + ((n.sh || 0) - (m.sh || 0)) / 2;
         var gx = (bw(n) + bw(m)) / 2 + 10 - Math.abs(bx), gy = (n.h + (n.sh || 0) + m.h + (m.sh || 0)) / 2 + 8 - Math.abs(by);
-        if (gx > 0 && gy > 0) {
+        var pin = (n.id === 'shows' && m.id === 'strudel') || (n.id === 'strudel' && m.id === 'shows');   // the screen hangs right under its parent
+        if (gx > 0 && gy > 0 && !pin) {
           if (gx < gy) fx += (bx < 0 ? -1 : 1) * gx * 0.5; else fy += (by < 0 ? -1 : 1) * gy * 0.5;
         }
         n.vx += fx / n.m; n.vy += fy / n.m; m.vx -= fx / m.m; m.vy -= fy / m.m;
@@ -429,6 +503,7 @@
     N.forEach(function (n) {
       if (n.lvl === 1) { home(n, hm); n.vx += (hm.x - n.x) * 0.02; n.vy += (hm.y - n.y) * 0.02; }
       else if (n.lvl === 0) { n.vx += (c.x - n.x) * 0.06; n.vy += (c.y - n.y) * 0.06; }
+      if (n.id === 'strudel') { var xp = byId.shows; n.vx += (xp.x + 4 - n.x) * 0.05; n.vy += (xp.y + xp.h / 2 + n.h / 2 + 10 - n.y) * 0.05; }
       if (n.id === 'tree') { var wk = byId.works; n.vx += (wk.x + 4 - n.x) * 0.05; n.vy += (wk.y + wk.h / 2 + 24 - n.y) * 0.05; }
       if (false) {
         n.vx += Math.cos(t * 0.6 + n.ph) * 0.06; n.vy += Math.sin(t * 0.5 + n.ph * 1.3) * 0.06;
@@ -477,7 +552,7 @@
     }
     var b = ev.target.closest('.node'); if (!b) return;
     var n = N.filter(function (x) { return x.el === b; })[0];
-    down = { n: n, x: ev.clientX, y: ev.clientY, ox: n.x - ev.clientX, oy: n.y - ev.clientY, moved: false, stack: !!ev.target.closest('.stackcv') };
+    down = { n: n, x: ev.clientX, y: ev.clientY, ox: n.x - ev.clientX, oy: n.y - ev.clientY, moved: false, stack: !!ev.target.closest('.stackcv'), live: !!ev.target.closest('.live') };
     b.setPointerCapture(ev.pointerId);
   });
   stage.addEventListener('pointermove', function (ev) {
@@ -496,7 +571,7 @@
   });
   function up() {
     if (turn) { var tap = !turn.moved; turn = null; cloud.classList.remove('turning'); if (tap) open('tree'); return; }
-    if (down && !down.moved) { if (down.stack) toggleStack(); else open(down.n.id); }
+    if (down && !down.moved) { if (down.stack) toggleStack(); else if (down.live) toggleLive(); else open(down.n.id); }
     if (drag && drag.lvl === 1) { var c = center(); drag.ang = Math.atan2((drag.y - c.y) / H, (drag.x - c.x) / W); }
     down = null; drag = null; wake();
   }
@@ -577,7 +652,7 @@
   setLang(q || (saved === 'en' ? 'en' : 'ru'));
   size(); seed();
   if (reduce) { for (var i = 0; i < 400; i++) step(1); }
-  render(); wake(); drawCloud(); drawSpiral();
+  render(); wake(); drawCloud(); liveScope();
   window.addEventListener('resize', function () { size(); wake(); queueCloud(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { size(); wake(); });
 })();
