@@ -29,9 +29,7 @@
   .open-panel .hint { visibility: hidden; }
   .open-panel header .links { margin-right: calc(var(--panel) - 4px); }
 
-  #stage { position: fixed; inset: 0; touch-action: none; cursor: grab; }
-  #stage.turning { cursor: grabbing; }
-  #cloud { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #stage { position: fixed; inset: 0; touch-action: none; }
   #edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   #edges line { stroke: var(--line); stroke-width: 1; }
   #edges line.hot { stroke: var(--ink); }
@@ -44,6 +42,9 @@
   .node.l2 .dot { width: 5px; height: 5px; background: var(--gray); }
   .node.l2 .lb { font-size: 13px; color: var(--gray); }
   .node.root .dot { display: none; }
+  .node .stackcv, .node .treecv { position: absolute; left: 4px; top: 100%; display: block; cursor: pointer; }
+  .node .treecv { cursor: grab; }
+  .node .treecv.turning { cursor: grabbing; }
   .node.root .lb { font-size: 16px; font-weight: 500; }
   .node:hover .lb, .node.sel .lb { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
   .node.sel .lb { color: var(--ink); }
@@ -81,7 +82,6 @@
 </header>
 
 <main id="stage" aria-label="Карта лаборатории">
-  <canvas id="cloud" aria-hidden="true"></canvas>
   <svg id="edges" aria-hidden="true"></svg>
 </main>
 
@@ -90,9 +90,10 @@
   <div id="pbody"></div>
 </aside>
 
-<p class="hint" id="hint">Узлы можно таскать. Нажмите на узел, чтобы открыть. Тяните фон, чтобы повернуть дерево.</p>
+<p class="hint" id="hint">Узлы можно таскать. Нажмите на узел, чтобы открыть. Дерево вращается, если тянуть его.</p>
 
 <script src="data/tree-points.js"></script>
+<script src="data/balqash-stack.js"></script>
 <script>
 (function () {
   /* ---------- content ---------- */
@@ -148,6 +149,15 @@
     { id: 'tree', lvl: 2, c: 'var(--ink)', img: 'img/tree-scan.jpg',
       ru: { l: 'Скан дерева', k: 'Эксперименты', t: 'Скан дерева', p: ['Облако точек дерева, восстановленное из 387 кадров видео методом structure-from-motion. Видны ствол и ветвление кроны.'], d: [['Метод', 'фотограмметрия (SfM), облако точек'], ['Кадров', '387'], ['Дата', 'декабрь 2026']] },
       en: { l: 'Tree scan', k: 'Experiments', t: 'Tree scan', p: ['A point cloud of a tree reconstructed from 387 video frames with structure-from-motion. The trunk and the branching of the crown are visible.'], d: [['Method', 'photogrammetry (SfM), point cloud'], ['Frames', '387'], ['Date', 'December 2026']] } },
+    { id: 'stack', lvl: 2, c: 'var(--ink)',
+      ru: { l: 'Балхаш, stack', k: 'Эксперименты', t: 'Балхаш, stack',
+            p: ['Маленькая версия режима stack из water3d: слои карты бассейна озера Балхаш лежат друг на друге одной картой и по нажатию раскладываются по этажам — бассейн, население, глубина озера, реки. Нажмите на стопку ещё раз, чтобы сложить.',
+                '<a href="https://water3d.timnosov.com/balqash-lake" target="_blank" rel="noopener">water3d.timnosov.com/balqash-lake&nbsp;↗</a>'],
+            d: [['Данные', 'HydroSHEDS, GHS-POP (JRC), OpenStreetMap'], ['Оригинал', 'water3d, 3D-карта с рельефом']] },
+      en: { l: 'Balqash, stack', k: 'Experiments', t: 'Balqash, stack',
+            p: ['A small version of the stack mode from water3d: the map layers of the Lake Balqash basin lie on top of each other as one map and, when pressed, spread out into floors: basin, population, lake depth, rivers. Press the stack again to fold it.',
+                '<a href="https://water3d.timnosov.com/balqash-lake" target="_blank" rel="noopener">water3d.timnosov.com/balqash-lake&nbsp;↗</a>'],
+            d: [['Data', 'HydroSHEDS, GHS-POP (JRC), OpenStreetMap'], ['Original', 'water3d, a 3D map with terrain']] } },
     { id: 'tim', lvl: 2, c: 'var(--green)', img: 'img/timofey-nosov.jpg',
       ru: { l: 'Тимофей Носов', k: 'Люди', t: 'Тимофей Носов', p: ['Инженер, исследователь и преподаватель. Несколько лет руководил командами аналитиков данных в Yandex и работал над Яндекс Картами, а сегодня делает образовательные программы на стыке технологий и искусства. Учился в Simon Fraser University.'] },
       en: { l: 'Timofey Nosov', k: 'People', t: 'Timofey Nosov', p: ['Engineer, researcher and teacher. Led teams of data analysts at Yandex for several years and worked on Yandex Maps; now builds educational programs at the intersection of technology and art. Studied at Simon Fraser University.'] } },
@@ -159,14 +169,14 @@
   var E = [
     ['iat', 'experiments', 't'], ['iat', 'research', 't'], ['iat', 'sprint', 't'], ['iat', 'day', 't'], ['iat', 'shows', 't'],
     ['iat', 'works', 't'], ['iat', 'people', 't'], ['iat', 'contact', 't'],
-    ['research', 'mentoring', 't'], ['experiments', 'tree', 't'], ['people', 'tim', 't'], ['people', 'tomiris', 't'],
+    ['research', 'mentoring', 't'], ['experiments', 'tree', 't'], ['experiments', 'stack', 't'], ['people', 'tim', 't'], ['people', 'tomiris', 't'],
     ['experiments', 'research', 'x'], ['experiments', 'works', 'x'], ['sprint', 'works', 'x'], ['sprint', 'shows', 'x'],
     ['day', 'shows', 'x'], ['research', 'day', 'x'], ['works', 'shows', 'x'], ['mentoring', 'people', 'x'],
     ['experiments', 'sprint', 'x'], ['contact', 'people', 'x'], ['people', 'sprint', 'x'], ['contact', 'day', 'x']
   ];
   var UI = {
-    ru: { hint: 'Узлы можно таскать. Нажмите на узел, чтобы открыть. Тяните фон, чтобы повернуть дерево.', close: 'Закрыть', stage: 'Карта лаборатории', rel: 'Связано' },
-    en: { hint: 'Drag the nodes around. Click a node to open it. Drag the background to turn the tree.', close: 'Close', stage: 'Map of the lab', rel: 'Related' }
+    ru: { hint: 'Узлы можно таскать. Нажмите на узел, чтобы открыть. Дерево вращается, если тянуть его.', close: 'Закрыть', stage: 'Карта лаборатории', rel: 'Связано', fold: 'Разложить / сложить стопку', layers: ['Бассейн', 'Население', 'Озеро', 'Реки'] },
+    en: { hint: 'Drag the nodes around. Click a node to open it. Drag the tree to turn it.', close: 'Close', stage: 'Map of the lab', rel: 'Related', fold: 'Spread / fold the stack', layers: ['Basin', 'Population', 'Lake', 'Rivers'] }
   };
 
   /* ---------- setup ---------- */
@@ -208,6 +218,8 @@
     W = window.innerWidth; H = window.innerHeight; mobile = window.matchMedia('(max-width: 800px)').matches;
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     N.forEach(function (n) { n.w = n.el.offsetWidth; n.h = n.el.offsetHeight; });
+    if (stk.cv) { byId.stack.sw = stk.cw + 4; byId.stack.sh = stk.ch; drawStack(); }
+    if (cloud) { byId.tree.sw = TS + 4; byId.tree.sh = TS; }
   }
   function seed() {
     var c = center(), s = scale(), l1 = N.filter(function (n) { return n.lvl === 1; });
@@ -223,11 +235,13 @@
     });
   }
 
-  /* ---------- tree scan point cloud (drawn behind the graph, turned by dragging the background) ---------- */
-  var cloud = document.getElementById('cloud'), cctx = cloud.getContext('2d'), P = null, img = null, acc = null;
+  /* ---------- tree scan point cloud: drawn inside the "Tree scan" node, turned by dragging it ---------- */
+  var TS = window.matchMedia('(max-width: 800px)').matches ? 110 : 170, cloud = null, cctx = null, P = null, img = null, acc = null;
   var yaw = 0.6, pitch = 0.12, cq = 0;
   (function () {
     var T = window.TREE_POINTS; if (!T) return;
+    cloud = document.createElement('canvas'); cloud.className = 'treecv'; cloud.setAttribute('aria-hidden', 'true');
+    cloud.style.width = cloud.style.height = TS + 'px'; byId.tree.el.appendChild(cloud); cctx = cloud.getContext('2d');
     var bin = atob(T.data), u8 = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
     var v = new DataView(u8.buffer); P = new Float32Array(T.n * 3);
@@ -235,12 +249,11 @@
   })();
   function drawCloud() {
     cq = 0; if (!P) return;
-    var dpr = Math.min(2, window.devicePixelRatio || 1), cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+    var dpr = Math.min(2, window.devicePixelRatio || 1), cw = Math.round(TS * dpr), ch = cw;
     if (cloud.width !== cw || cloud.height !== ch) { cloud.width = cw; cloud.height = ch; img = null; }
     if (!img) { img = cctx.createImageData(cw, ch); acc = new Float32Array(cw * ch); } else acc.fill(0);
-    var c = center(), aw = (sel && !mobile) ? W - 400 : W, ah = (sel && mobile) ? H * 0.38 : H - 120;
-    var k = Math.min(aw, ah) * (sel && mobile ? 0.4 : 0.47) * dpr, cx = c.x * dpr, cy = (sel && mobile ? ah / 2 + 30 : H / 2) * dpr;
-    var cy_ = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), a = dpr > 1.5 ? 0.2 : 0.3;
+    var k = TS * 0.47 * dpr, cx = cw / 2, cy = ch / 2;
+    var cy_ = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), a = dpr > 1.5 ? 0.07 : 0.12;
     for (var i = 0, n = P.length; i < n; i += 3) {
       var x = P[i], y = P[i + 1], z = P[i + 2];
       var x1 = x * cy_ - z * sy, z1 = x * sy + z * cy_;
@@ -252,14 +265,85 @@
     var d = img.data;
     for (var j = 0, m = acc.length; j < m; j++) {
       var al = acc[j]; if (!al && !d[j * 4 + 3]) continue;
-      d[j * 4] = d[j * 4 + 1] = d[j * 4 + 2] = 17; d[j * 4 + 3] = al > 0.5 ? 128 : al * 255 | 0;
+      d[j * 4] = d[j * 4 + 1] = d[j * 4 + 2] = 17; d[j * 4 + 3] = al > 0.7 ? 178 : al * 255 | 0;
     }
     cctx.putImageData(img, 0, 0);
   }
   function queueCloud() { if (!cq) cq = requestAnimationFrame(drawCloud); }
 
+  /* ---------- Balqash layer stack (after water3d's "stack"): plates spread into floors on click ---------- */
+  var stk = { t: 0, to: 0, raf: 0, cv: null, plates: [] };
+  (function () {
+    var D = window.BALQASH_STACK; if (!D) return;
+    function plate(fn) { var c = document.createElement('canvas'); c.width = D.w; c.height = D.h; var g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round'; fn(g); return c; }
+    function lines(g, L, w, col) { g.strokeStyle = col; g.lineWidth = w; L.forEach(function (l) { g.beginPath(); g.moveTo(l[0], l[1]); for (var i = 2; i < l.length; i += 2) g.lineTo(l[i], l[i + 1]); g.stroke(); }); }
+    stk.plates = [
+      plate(function (g) { lines(g, D.basin, 2, '#8a8a8a'); }),
+      plate(function (g) { for (var i = 0; i < D.pop.length; i += 3) { var r = D.pop[i + 2] * 2 + 1; g.fillStyle = ['#bbb', '#777', '#222'][D.pop[i + 2] - 1]; g.fillRect(D.pop[i] - r, D.pop[i + 1] - r, r * 2, r * 2); } }),
+      plate(function (g) {
+        var L = D.lake, bin = atob(L.d), im = g.createImageData(L.w, L.h);
+        for (var i = 0; i < bin.length; i++) { var v = bin.charCodeAt(i); if (!v) continue; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = 40; im.data[i * 4 + 3] = 70 + v * 0.6; }
+        var c = document.createElement('canvas'); c.width = L.w; c.height = L.h; c.getContext('2d').putImageData(im, 0, 0); g.drawImage(c, L.x, L.y);
+      }),
+      plate(function (g) { lines(g, D.rivers, 1.6, '#555'); })
+    ];
+    stk.D = D; stk.s = window.matchMedia('(max-width: 800px)').matches ? 0.15 : 0.24; stk.th = 0.42; stk.sq = 0.5; stk.gap = stk.s < 0.2 ? 18 : 26;
+    var cs = Math.cos(stk.th), sn = Math.sin(stk.th);
+    stk.pw = (D.w * cs + D.h * sn) * stk.s; stk.ph = (D.w * sn + D.h * cs) * stk.s * stk.sq;
+    stk.cw = Math.ceil(stk.pw + 78); stk.ch = Math.ceil(stk.ph + stk.gap * 3 + 6);
+    var cv = document.createElement('canvas'); cv.className = 'stackcv'; cv.setAttribute('aria-hidden', 'true');
+    cv.style.width = stk.cw + 'px'; cv.style.height = stk.ch + 'px';
+    byId.stack.el.appendChild(cv); stk.cv = cv;
+  })();
+  function drawStack() {
+    var cv = stk.cv; if (!cv) return;
+    var D = stk.D, dpr = Math.min(2, window.devicePixelRatio || 1), g = cv.getContext('2d');
+    if (cv.width !== stk.cw * dpr) { cv.width = stk.cw * dpr; cv.height = stk.ch * dpr; }
+    var t = stk.t * stk.t * (3 - 2 * stk.t), s = stk.s, cs = Math.cos(stk.th), sn = Math.sin(stk.th), q = stk.sq;
+    var x0 = D.h * sn * s + 2, base = stk.ch - stk.ph - 3;
+    // plate corner in screen space: (u, v) -> (x0 + (u cs - v sn) s, y + (u sn + v cs) s q)
+    function corner(u, v, y) { return [x0 + (u * cs - v * sn) * s, y + (u * sn + v * cs) * s * q]; }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+    var C = [[0, 0], [D.w, 0], [D.w, D.h], [0, D.h]], top = base - stk.gap * 3 * t;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineWidth = 1;
+    if (t > 0.01) {      // wire box: vertical edges from the bottom floor to the top one
+      g.strokeStyle = 'rgba(0,0,0,' + (0.25 * t).toFixed(3) + ')'; g.beginPath();
+      C.forEach(function (c) { var a = corner(c[0], c[1], base), b = corner(c[0], c[1], top); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); });
+      g.stroke();
+    }
+    stk.plates.forEach(function (pl, i) {
+      var y = base - stk.gap * i * t;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.beginPath(); C.forEach(function (c, k) { var p = corner(c[0], c[1], y); if (k) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath();
+      g.fillStyle = 'rgba(255,255,255,' + (0.55 + 0.3 * t).toFixed(3) + ')'; if (i === 0 || t > 0.01) g.fill();
+      g.strokeStyle = 'rgba(0,0,0,' + (i === 0 ? 0.35 : 0.35 * t).toFixed(3) + ')'; g.stroke();
+      g.setTransform(cs * s * dpr, sn * s * q * dpr, -sn * s * dpr, cs * s * q * dpr, x0 * dpr, y * dpr);
+      g.drawImage(pl, 0, 0);
+      if (t > 0.5) {
+        var lp = corner(D.w, D.h * 0.5, y);
+        g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = (t - 0.5) * 2;
+        g.font = '10px Onest, Arial, sans-serif'; g.fillStyle = '#777'; g.textBaseline = 'middle';
+        g.fillText('0' + (i + 1) + ' ' + UI[lang].layers[i], lp[0] + 6, lp[1]); g.globalAlpha = 1;
+      }
+    });
+  }
+  function stepStack(ts) {
+    var dt = stk.last ? Math.min(50, ts - stk.last) : 16; stk.last = ts;
+    var d = stk.to - stk.t, v = dt / 550;
+    stk.t = Math.abs(d) <= v ? stk.to : stk.t + (d > 0 ? v : -v);
+    drawStack();
+    stk.raf = stk.t === stk.to ? 0 : requestAnimationFrame(stepStack);
+  }
+  function toggleStack() {
+    if (!stk.cv) return;
+    stk.to = stk.to ? 0 : 1;
+    if (reduce) { stk.t = stk.to; drawStack(); return; }
+    if (!stk.raf) { stk.last = 0; stk.raf = requestAnimationFrame(stepStack); }
+  }
+
   /* ---------- physics ---------- */
   function ox(n) { return n.lvl === 0 ? n.w / 2 : n.lvl === 1 ? 16 : 12; }
+  function bw(n) { return Math.max(n.w, n.sw || 0); }
   var hm = {}, drag = null, ptr = { x: -9999, y: -9999 }, t = 0, energy = 1;
   function step(dt) {
     var c = center(), s = scale(), i, j, n, m;
@@ -271,8 +355,8 @@
         var f = 2600 * s * s / d2;
         var fx = dx / d * f, fy = dy / d * f;
         // label boxes must not overlap: push apart along the axis of least overlap
-        var bx = (n.x - ox(n) + n.w / 2) - (m.x - ox(m) + m.w / 2), by = dy;
-        var gx = (n.w + m.w) / 2 + 10 - Math.abs(bx), gy = (n.h + m.h) / 2 + 8 - Math.abs(by);
+        var bx = (n.x - ox(n) + bw(n) / 2) - (m.x - ox(m) + bw(m) / 2), by = dy + ((n.sh || 0) - (m.sh || 0)) / 2;
+        var gx = (bw(n) + bw(m)) / 2 + 10 - Math.abs(bx), gy = (n.h + (n.sh || 0) + m.h + (m.sh || 0)) / 2 + 8 - Math.abs(by);
         if (gx > 0 && gy > 0) {
           if (gx < gy) fx += (bx < 0 ? -1 : 1) * gx * 0.5; else fy += (by < 0 ? -1 : 1) * gy * 0.5;
         }
@@ -300,9 +384,9 @@
       n.x += n.vx * dt; n.y += n.vy * dt;
       var ox = n.lvl === 0 ? n.w / 2 : n.lvl === 1 ? 16 : 12, py = n.h / 2 + 64;
       var R = (sel && !mobile) ? W - 400 : W, B = (sel && mobile) ? H * 0.38 : H - 70;
-      var xl = ox + 8, xr = Math.max(xl, R - 8 - n.w + ox);
+      var xl = ox + 8, xr = Math.max(xl, R - 8 - bw(n) + ox);
       if (n.x < xl) { n.x = xl; n.vx *= -0.3; } if (n.x > xr) { n.x = xr; n.vx *= -0.3; }
-      if (n.y < py) { n.y = py; n.vy *= -0.3; } if (n.y > B - n.h / 2) { n.y = B - n.h / 2; n.vy *= -0.3; }
+      if (n.y < py) { n.y = py; n.vy *= -0.3; } if (n.y > B - n.h / 2 - (n.sh || 0)) { n.y = B - n.h / 2 - (n.sh || 0); n.vy *= -0.3; }
       e += Math.abs(n.vx) + Math.abs(n.vy);
     });
     energy = e;
@@ -330,20 +414,20 @@
   /* ---------- interaction ---------- */
   var down = null, turn = null;
   stage.addEventListener('pointerdown', function (ev) {
-    var b = ev.target.closest('.node');
-    if (!b) {
-      if (!P || ev.button > 0) return;
-      turn = { x: ev.clientX, y: ev.clientY, yaw: yaw, pitch: pitch, id: ev.pointerId };
-      stage.setPointerCapture(ev.pointerId); stage.classList.add('turning');
+    if (cloud && ev.target === cloud) {
+      turn = { x: ev.clientX, y: ev.clientY, yaw: yaw, pitch: pitch, id: ev.pointerId, moved: false };
+      cloud.setPointerCapture(ev.pointerId); cloud.classList.add('turning');
       return;
     }
+    var b = ev.target.closest('.node'); if (!b) return;
     var n = N.filter(function (x) { return x.el === b; })[0];
-    down = { n: n, x: ev.clientX, y: ev.clientY, ox: n.x - ev.clientX, oy: n.y - ev.clientY, moved: false };
+    down = { n: n, x: ev.clientX, y: ev.clientY, ox: n.x - ev.clientX, oy: n.y - ev.clientY, moved: false, stack: !!ev.target.closest('.stackcv') };
     b.setPointerCapture(ev.pointerId);
   });
   stage.addEventListener('pointermove', function (ev) {
     ptr.x = ev.clientX; ptr.y = ev.clientY;
     if (turn && ev.pointerId === turn.id) {
+      if (Math.abs(ev.clientX - turn.x) + Math.abs(ev.clientY - turn.y) > 4) turn.moved = true;
       yaw = turn.yaw + (ev.clientX - turn.x) * 0.008;
       pitch = Math.max(-0.7, Math.min(0.9, turn.pitch + (ev.clientY - turn.y) * 0.005));
       queueCloud(); return;
@@ -355,13 +439,13 @@
     wake();
   });
   function up() {
-    if (turn) { turn = null; stage.classList.remove('turning'); return; }
-    if (down && !down.moved) open(down.n.id);
+    if (turn) { var tap = !turn.moved; turn = null; cloud.classList.remove('turning'); if (tap) open('tree'); return; }
+    if (down && !down.moved) { if (down.stack) toggleStack(); else open(down.n.id); }
     if (drag && drag.lvl === 1) { var c = center(); drag.ang = Math.atan2((drag.y - c.y) / H, (drag.x - c.x) / W); }
     down = null; drag = null; wake();
   }
   stage.addEventListener('pointerup', up);
-  stage.addEventListener('pointercancel', function () { down = null; drag = null; turn = null; stage.classList.remove('turning'); });
+  stage.addEventListener('pointercancel', function () { down = null; drag = null; turn = null; if (cloud) cloud.classList.remove('turning'); });
   stage.addEventListener('pointerleave', function () { ptr.x = ptr.y = -9999; });
   stage.addEventListener('keydown', function (ev) {
     var b = ev.target.closest('.node');
@@ -369,7 +453,7 @@
   });
   document.getElementById('close').addEventListener('click', function () { close(); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && sel) close(); });
-  pbody.addEventListener('click', function (ev) { var r = ev.target.closest('[data-go]'); if (r) open(r.getAttribute('data-go')); });
+  pbody.addEventListener('click', function (ev) { if (ev.target.closest('[data-stack]')) { toggleStack(); return; } var r = ev.target.closest('[data-go]'); if (r) open(r.getAttribute('data-go')); });
 
   function highlight() {
     document.body.classList.toggle('dim', !!sel);
@@ -384,6 +468,7 @@
     var D = sel[lang], h = '<p class="kicker">' + D.k + '</p><h2>' + D.t + '</h2>';
     if (sel.img) h += '<img src="' + sel.img + '" alt="' + D.t + '" width="900" height="900">';
     D.p.forEach(function (p) { h += '<p>' + p + '</p>'; });
+    if (sel.id === 'stack' && stk.cv) h += '<p><button type="button" data-stack style="text-decoration:underline;text-underline-offset:.2em">' + UI[lang].fold + '</button></p>';
     if (D.d) { h += '<dl>'; D.d.forEach(function (r) { h += '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }); h += '</dl>'; }
     h += '<ul class="rel" aria-label="' + UI[lang].rel + '">';
     sel.nb.forEach(function (m) { h += '<li><button type="button" data-go="' + m.id + '">' + m[lang].l + '</button></li>'; });
