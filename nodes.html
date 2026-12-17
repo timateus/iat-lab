@@ -72,6 +72,7 @@
   #panel h2 { font-size: 20px; font-weight: 500; line-height: 1.25; margin: 0 0 16px; }
   #panel p { margin: 0 0 12px; }
   #panel img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; margin: 0 0 16px; filter: grayscale(1); }
+  #panel img.pic { aspect-ratio: auto; object-fit: contain; filter: none; margin: 4px 0 0; }
   #panel dl { margin: 18px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 14px; }
   #panel dt { color: var(--gray); }
   #panel dd { margin: 0; }
@@ -130,23 +131,11 @@
       ru: { l: 'Менторство', k: 'Исследования', t: 'Менторство', p: ['Исследование ведут вместе с ментором: общие встречи онлайн и разговоры один на один по проекту.'] },
       en: { l: 'Mentoring', k: 'Research', t: 'Mentoring', p: ['Research is done together with a mentor: group meetings online and one-on-one talks about the project.'] } },
     { id: 'sprint', lvl: 1, c: 'var(--blue)',
-      ru: { l: 'Хакатон', k: 'Хакатон', t: 'IAT Sprint',
-            p: ['Два дня, одна тема и команды, где художники работают вместе с инженерами и программистами. За выходные каждая команда собирает небольшую работу — объект, устройство, приложение или инсталляцию — и в конце показывает её остальным.',
-                'Можно прийти без команды и без готовой идеи. Команды собираются так, чтобы в каждой сошлись разные навыки.'],
-            d: [['Тема', '[объявим вместе с датой]'], ['Дата', '[уточняется]']] },
-      en: { l: 'Hackathon', k: 'Hackathon', t: 'IAT Sprint',
-            p: ['Two days, one theme and teams where artists work alongside engineers and programmers. Over a weekend each team builds a small work (an object, a device, an app or an installation) and shows it to everyone at the end.',
-                'You can come without a team or a ready idea. Teams are put together so that each one mixes different skills.'],
-            d: [['Theme', '[announced with the date]'], ['Date', '[to be announced]']] } },
-    { id: 'day', lvl: 1, c: 'var(--ptr)',
-      ru: { l: 'Конференция', k: 'Конференция', t: 'IAT Day',
-            p: ['Один день докладов, воркшопов, демо и живых перформансов. Участники лаборатории показывают свои исследования, а приглашённые художники, учёные и инженеры рассказывают, что они делают, как и что их в этом увлекает.',
-                'Генеративное искусство и креативный код, данные и карты, 3D и виртуальные миры, звук и интерактивные инсталляции — всё, где искусство встречается с наукой и технологиями.'],
-            d: [['Дата', '[уточняется]'], ['Место', '[уточняется]']] },
-      en: { l: 'Conference', k: 'Conference', t: 'IAT Day',
-            p: ['One day of talks, workshops, demos and live performances. Lab participants present their research, and invited artists, scientists and engineers share what they make, how they make it and what excites them about it.',
-                'Generative art and creative code, data and maps, 3D and virtual worlds, sound and interactive installations: everywhere art meets science and technology.'],
-            d: [['Date', '[to be announced]'], ['Venue', '[to be announced]']] } },
+      ru: { l: 'Хакатон', k: 'Хакатон', t: 'Хакатон', p: ['24 часа: Tselinny × Dark Matter Labs — TBA'] },
+      en: { l: 'Hackathon', k: 'Hackathon', t: 'Hackathon', p: ['24 hours of Tselinny × Dark Matter Labs: TBA'] } },
+    { id: 'day', lvl: 1, c: 'var(--ptr)', pic: 'img/conference.jpg',
+      ru: { l: 'Конференция', k: 'Конференция', t: 'Конференция', p: ['Скоро, в апреле 2027:'] },
+      en: { l: 'Conference', k: 'Conference', t: 'Conference', p: ['Coming in April 2027:'] } },
     { id: 'shows', lvl: 1, c: 'var(--pink)',
       ru: { l: 'Выставки', k: 'Показ', t: 'Выставки', p: ['Здесь показывается, что получилось: эксперименты, исследования и работы с хакатонов.'] },
       en: { l: 'Exhibitions', k: 'Showing', t: 'Exhibitions', p: ['Where what came out of it gets shown: experiments, research and works from the hackathons.'] } },
@@ -599,6 +588,7 @@
     var D = sel[lang], h = '<p class="kicker">' + D.k + '</p><h2>' + D.t + '</h2>';
     if (sel.img) h += '<img src="' + sel.img + '" alt="' + D.t + '" width="900" height="900">';
     D.p.forEach(function (p) { h += '<p>' + p + '</p>'; });
+    if (sel.pic) h += '<img class="pic" src="' + sel.pic + '" alt="">';
     if (sel.id === 'stack' && stk.cv) h += '<p><button type="button" data-stack style="text-decoration:underline;text-underline-offset:.2em">' + UI[lang].fold + '</button></p>';
     if (D.d) { h += '<dl>'; D.d.forEach(function (r) { h += '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }); h += '</dl>'; }
     h += '<ul class="rel" aria-label="' + UI[lang].rel + '">';
