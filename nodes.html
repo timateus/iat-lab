@@ -53,7 +53,7 @@
   #panel .kicker { font-size: 13px; color: var(--gray); margin: 0 0 6px; }
   #panel h2 { font-size: 20px; font-weight: 500; line-height: 1.25; margin: 0 0 16px; }
   #panel p { margin: 0 0 12px; }
-  #panel img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; margin: 0 0 16px; filter: grayscale(1); }
+  #panel img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; margin: 0 0 16px; filter: grayscale(1); }
   #panel dl { margin: 18px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 14px; }
   #panel dt { color: var(--gray); }
   #panel dd { margin: 0; }
@@ -141,6 +141,9 @@
       ru: { l: 'Связаться', k: 'Контакты', t: 'Связаться', p: ['<a href="mailto:timnosov@gmail.com">timnosov@gmail.com</a> или <a href="https://t.me/star_makerr" target="_blank" rel="noopener">Telegram&nbsp;↗</a>'] },
       en: { l: 'Contact', k: 'Contact', t: 'Contact', p: ['<a href="mailto:timnosov@gmail.com">timnosov@gmail.com</a> or <a href="https://t.me/star_makerr" target="_blank" rel="noopener">Telegram&nbsp;↗</a>'] } },
 
+    { id: 'tree', lvl: 2, c: 'var(--ink)', img: 'img/tree-scan.jpg',
+      ru: { l: 'Скан дерева', k: 'Эксперименты', t: 'Скан дерева', p: ['Облако точек дерева, восстановленное из 387 кадров видео методом structure-from-motion. Видны ствол и ветвление кроны.'], d: [['Метод', 'фотограмметрия (SfM), облако точек'], ['Кадров', '387'], ['Дата', 'декабрь 2026']] },
+      en: { l: 'Tree scan', k: 'Experiments', t: 'Tree scan', p: ['A point cloud of a tree reconstructed from 387 video frames with structure-from-motion. The trunk and the branching of the crown are visible.'], d: [['Method', 'photogrammetry (SfM), point cloud'], ['Frames', '387'], ['Date', 'December 2026']] } },
     { id: 'tim', lvl: 2, c: 'var(--green)', img: 'img/timofey-nosov.jpg',
       ru: { l: 'Тимофей Носов', k: 'Люди', t: 'Тимофей Носов', p: ['Инженер, исследователь и преподаватель. Несколько лет руководил командами аналитиков данных в Yandex и работал над Яндекс Картами, а сегодня делает образовательные программы на стыке технологий и искусства. Учился в Simon Fraser University.'] },
       en: { l: 'Timofey Nosov', k: 'People', t: 'Timofey Nosov', p: ['Engineer, researcher and teacher. Led teams of data analysts at Yandex for several years and worked on Yandex Maps; now builds educational programs at the intersection of technology and art. Studied at Simon Fraser University.'] } },
@@ -152,7 +155,7 @@
   var E = [
     ['iat', 'experiments', 't'], ['iat', 'research', 't'], ['iat', 'sprint', 't'], ['iat', 'day', 't'], ['iat', 'shows', 't'],
     ['iat', 'works', 't'], ['iat', 'people', 't'], ['iat', 'contact', 't'],
-    ['research', 'mentoring', 't'], ['people', 'tim', 't'], ['people', 'tomiris', 't'],
+    ['research', 'mentoring', 't'], ['experiments', 'tree', 't'], ['people', 'tim', 't'], ['people', 'tomiris', 't'],
     ['experiments', 'research', 'x'], ['experiments', 'works', 'x'], ['sprint', 'works', 'x'], ['sprint', 'shows', 'x'],
     ['day', 'shows', 'x'], ['research', 'day', 'x'], ['works', 'shows', 'x'], ['mentoring', 'people', 'x'],
     ['experiments', 'sprint', 'x'], ['contact', 'people', 'x'], ['people', 'sprint', 'x'], ['contact', 'day', 'x']
