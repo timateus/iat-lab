@@ -3,530 +3,663 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Interactive Art and Technology Club — онлайн art-science лаборатория</title>
-<meta name="description" content="Онлайн art-science лаборатория: свои исследования на стыке искусства, науки и технологий с менторами, хакатоны, выставки.">
-<meta property="og:title" content="Interactive Art and Technology Club — онлайн art-science лаборатория">
-<meta property="og:description" content="Онлайн art-science лаборатория: свои исследования на стыке искусства, науки и технологий с менторами, хакатоны, выставки.">
-<meta property="og:type" content="website">
+<title>Лаборатория медиаэкспериментов</title>
+<meta name="description" content="Interactive Art and Technology Club — онлайн-лаборатория медиаэкспериментов: эксперименты, исследования, хакатоны, конференция, выставки.">
 <meta name="theme-color" content="#f4f5f3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%234a2fe0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --paper: #f4f5f3; --ink: #1b1b1b; --gray: #67645c;
-    --red: #e8452a; --ptr: #4a2fe0; --yellow: #f2b632; --pink: #ee95b4; --blue: #2c4fb8;
-    --g: 24px;
-  }
+  :root { --ink: #111; --gray: #777; --line: #dedede; --panel: 400px; }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Onest', 'Helvetica Neue', Arial, sans-serif; font-size: 18px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
-  ::selection { background: var(--yellow); }
-  a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
-  a:hover { text-decoration-thickness: 2px; }
-  a:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
-  svg { display: block; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 var(--g); }
-  .gray { color: var(--gray); }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: #fff; color: var(--ink); font-family: 'Onest', 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 
-  .cursor-dot { position: fixed; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--ptr); mix-blend-mode: multiply; box-shadow: -2px 0 0 rgba(255,30,120,.8), 2px 0 0 rgba(0,175,255,.8); pointer-events: none; z-index: 3000; opacity: 0; will-change: transform; }
-  .cursor-dot.on { opacity: 1; }
-  .trail { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 2999; }
-  .trail .line { position: absolute; height: 2px; background: var(--ptr); mix-blend-mode: multiply; transform-origin: 0 50%; pointer-events: none; }
-  @media (hover: none), (pointer: coarse) { .cursor-dot, .trail { display: none; } }
-  nav { display: flex; justify-content: space-between; gap: 16px; padding: var(--g) 0; font-size: 15px; }
-  nav .links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 20px; }
-  nav .links a { white-space: nowrap; }
-  .lang { display: inline-flex; gap: 2px; }
-  .lang button { font: inherit; color: var(--gray); background: none; border: 0; padding: 0 4px; cursor: pointer; text-decoration: none; }
-  .lang button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
-  .lang button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  header { position: fixed; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; gap: 16px; padding: 20px 24px; font-size: 14px; z-index: 20; pointer-events: none; }
+  header > * { pointer-events: auto; }
+  .links { display: flex; gap: 6px 18px; flex-wrap: wrap; justify-content: flex-end; }
+  .lang { display: inline-flex; gap: 6px; }
+  .lang button { color: var(--gray); }
+  .lang button[aria-pressed="true"] { color: var(--ink); }
+  .hint { position: fixed; left: 24px; bottom: 20px; margin: 0; font-size: 13px; color: var(--gray); z-index: 20; }
+  .open-panel .hint { visibility: hidden; }
+  .open-panel header .links { margin-right: calc(var(--panel) - 4px); }
 
-  .story { position: relative; z-index: 1; }
-  .story-text { max-width: 540px; }
-  #flow, #bloom { position: fixed; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-  #bloom { filter: blur(10px) saturate(1.4); mix-blend-mode: multiply; opacity: .45; }
-  nav, section, footer { position: relative; z-index: 1; }
-  h1 { color: var(--ink); text-shadow: calc(var(--ca, 1.2px) * -1) 0 rgba(255, 40, 110, .55), var(--ca, 1.2px) 0 rgba(0, 170, 255, .55); }
-  .story-text { padding-bottom: 26vh; }
-  .hero { min-height: 68vh; display: flex; flex-direction: column; justify-content: center; padding: 24px 0 48px; }
-  h1 { font-family: 'Unbounded', 'Onest', sans-serif; font-weight: 500; font-size: clamp(28px, 4.2vw, 56px); line-height: 1.15; letter-spacing: -.025em; margin: 0 0 28px; text-wrap: balance; }
-  h1 .w { display: inline-block; white-space: nowrap; }
-  h1 .ch { display: inline-block; will-change: transform; }
-  .hero p { margin: 0; max-width: 24em; font-size: 20px; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  #stage { position: fixed; inset: 0; touch-action: none; }
+  #edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #edges line { stroke: var(--line); stroke-width: 1; }
+  #edges line.hot { stroke: var(--ink); }
 
-  section { padding: 20px 0 0; margin-top: 88px; display: grid; grid-template-columns: 1fr 2fr; gap: var(--g); }
-  h2 { font-family: 'Onest', sans-serif; font-weight: 500; font-size: 15px; margin: 4px 0 0; color: var(--gray); }
-  .weeks { margin: 0; padding: 0; list-style: none; }
-  #program { display: block; margin-top: 2vh; padding-top: 0; }
-  #program h2 { margin: 0 0 4vh; }
-  .weeks li { display: grid; grid-template-columns: 22px 1fr; column-gap: 16px; align-items: baseline; padding: 0 0 18px; outline: none; }
-  .weeks li b, .weeks li span { grid-column: 2; }
-  .weeks .d { grid-row: 1; grid-column: 1; width: 12px; height: 12px; border-radius: 50%; align-self: center; transition: transform .35s; }
-  #program .weeks li { padding-bottom: 9vh; transition: opacity .35s; }
-  .has-active #program .weeks li:not(.on) { opacity: .38; }
-  #program .weeks li.on .d { transform: scale(1.7); }
-  #program .weeks li:focus-visible b { outline: 3px solid var(--blue); outline-offset: 4px; }
-  .weeks b { font-weight: 500; font-size: 22px; letter-spacing: -.01em; }
-  .weeks span { color: var(--gray); font-size: 16px; }
-  .body p { margin: 0 0 16px; max-width: 30em; }
-  .people { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-  .people { align-items: start; }
-  .person img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; margin: 0 0 16px; }
-  .person h3 { font-family: 'Onest', sans-serif; font-weight: 500; font-size: 24px; letter-spacing: -.01em; margin: 0 0 8px; }
-  .person p { margin: 0; font-size: 16px; line-height: 1.55; }
-  dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 28px; }
-  dt { color: var(--gray); }
-  dd { margin: 0; }
-  .join { font-size: 22px; margin: 28px 0 0; }
-  .body .conf-title { font-family: 'Unbounded', 'Onest', sans-serif; font-weight: 500; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 20px; }
-  #conference dl, #hackathon dl { margin-top: 24px; }
+  .node { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: 4px 6px; cursor: grab; white-space: nowrap; user-select: none; -webkit-user-select: none; will-change: transform; }
+  .node:active { cursor: grabbing; }
+  .node .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+  .node .lb { background: #fff; padding: 0 2px; }
+  .node.l1 .lb { font-size: 16px; }
+  .node.l2 .dot { width: 5px; height: 5px; background: var(--gray); }
+  .node.l2 .lb { font-size: 13px; color: var(--gray); }
+  .node.root .dot { display: none; }
+  .node .stackcv, .node .treecv { position: absolute; left: 4px; top: 100%; display: block; cursor: pointer; }
+  .node .treecv { cursor: grab; }
+  /* live-coding screen (Strudel REPL in the CutiePi theme): grey and still until pressed */
+  .node .live { position: absolute; left: 4px; top: 100%; width: 170px; background: #fff; border: 1px solid #e3cbe6; border-radius: 6px; overflow: hidden; cursor: pointer; text-align: left; font: 6.1px/1.55 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: #5c019a; filter: grayscale(1); transition: filter .3s; }
+  .node .live > * { opacity: .55; transition: opacity .3s; }
+  .node .live.on { filter: none; }
+  .node .live.on > * { opacity: 1; }
+  .node .live .bar { display: flex; justify-content: space-between; padding: 2px 5px; background: #fee1ff; font-weight: 600; }
+  .node .live .bar em { font-style: normal; font-weight: 400; }
+  .node .live pre { margin: 0; padding: 4px 5px 2px; font: inherit; white-space: pre; }
+  .node .live .k { color: #5c019a; } .node .live .q { color: #7fae2a; } .node .live .m { color: #d19a66; } .node .live .v { color: #e070ef; } .node .live .c { color: #97a1b7; }
+  .node .live .tk { border-radius: 2px; }
+  .node .live .tk.hit { background: #fee1ff; outline: 1px solid #5c019a; }
+  .node .live canvas { display: block; width: 100%; height: 16px; }
+  @media (max-width: 800px) { .node .live { width: 110px; font-size: 3.95px; } .node .live canvas { height: 11px; } }
+  .node .nodeimg { position: absolute; left: 4px; top: 100%; display: none; height: auto; }
+  .node.show-img .nodeimg { display: block; }
+  .node .treecv.turning { cursor: grabbing; }
+  .node.root .lb { font-size: 16px; font-weight: 500; }
+  .node:hover .lb, .node.sel .lb { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  .node.sel .lb { color: var(--ink); }
 
-  footer { margin-top: 120px; padding: 20px 0 32px; font-size: 14px; color: var(--gray); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  #panel { position: fixed; top: 0; right: 0; bottom: 0; width: var(--panel); max-width: 100%; background: #fff; border-left: 1px solid var(--line); padding: 64px 24px 32px; overflow-y: auto; z-index: 15; display: none; }
+  #panel.open { display: block; }
+  #panel .close { position: absolute; top: 18px; right: 20px; font-size: 14px; color: var(--gray); }
+  #panel .close:hover { color: var(--ink); }
+  #panel .kicker { font-size: 13px; color: var(--gray); margin: 0 0 6px; }
+  #panel h2 { font-size: 20px; font-weight: 500; line-height: 1.25; margin: 0 0 16px; }
+  #panel p { margin: 0 0 12px; }
+  #panel img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; margin: 0 0 16px; filter: grayscale(1); }
+  #panel img.pic { aspect-ratio: auto; object-fit: contain; filter: none; margin: 4px 0 0; }
+  #panel dl { margin: 18px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 14px; }
+  #panel dt { color: var(--gray); }
+  #panel dd { margin: 0; }
+  #panel .rel { margin: 24px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  #panel .rel li { margin: 0 0 4px; }
+  #panel .rel button { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .2em; }
+  #panel .rel button:hover { text-decoration-color: var(--ink); }
 
   @media (max-width: 800px) {
-    :root { --g: 20px; }
-    .hero { min-height: 62vh; padding-top: 12vh; }
-    #bloom { opacity: .7; }
-    #flow { opacity: .85; }
-    #program .weeks li { padding-bottom: 7vh; }
-    section { grid-template-columns: 1fr; gap: 12px; margin-top: 64px; }
-    .people { grid-template-columns: 1fr; gap: 36px; }
-    dl { grid-template-columns: 1fr; gap: 0; }
-    dd { margin-bottom: 10px; }
+    header { padding: 16px; }
+    .hint { left: 16px; bottom: 14px; }
+    .open-panel header .links { margin-right: 0; }
+    #panel { top: auto; width: 100%; height: 60vh; border-left: 0; border-top: 1px solid var(--line); padding: 48px 16px 24px; }
+    #panel img { width: 50%; }
+    .node.l1 .lb { font-size: 15px; }
   }
 </style>
 </head>
 <body>
-<canvas id="flow" aria-hidden="true"></canvas>
-<canvas id="bloom" aria-hidden="true"></canvas>
-<div class="wrap">
-
-<nav>
+<header>
   <div>IAT Club</div>
   <div class="links"><a href="mailto:timnosov@gmail.com">Email</a><a href="https://t.me/star_makerr" target="_blank" rel="noopener">Telegram&nbsp;↗</a><span class="lang" role="group" aria-label="Язык / Language"><button type="button" data-lang="ru" aria-pressed="true">RU</button><button type="button" data-lang="en" aria-pressed="false">EN</button></span></div>
-</nav>
+</header>
 
-<div class="story">
-  <div class="story-text">
-    <header class="hero">
-      <h1 id="title">Interactive Art and Technology Club</h1>
-      <p data-i="lead">Онлайн art-science лаборатория. Здесь делают свои исследования на стыке искусства, науки и технологий — вместе с менторами.</p>
-    </header>
+<main id="stage" aria-label="Карта лаборатории">
+  <svg id="edges" aria-hidden="true"></svg>
+</main>
 
-    <section id="program">
-      <h2 data-i="h_program">Что делает лаборатория</h2>
-      <ol class="weeks">
-        <li tabindex="0"><i class="d" style="background:var(--yellow)"></i><b data-i="w1b">Исследования</b><span data-i="w1s">участники ведут свои art-science проекты</span></li>
-        <li tabindex="0"><i class="d" style="background:var(--pink)"></i><b data-i="w2b">Менторство</b><span data-i="w2s">помогаем школьникам довести исследование до проекта для поступления</span></li>
-        <li tabindex="0"><i class="d" style="background:var(--blue)"></i><b data-i="w3b">Хакатоны</b><span data-i="w3s">два дня, одна тема, команды художников и инженеров</span></li>
-        <li tabindex="0"><i class="d" style="background:var(--red)"></i><b data-i="w4b">Выставки</b><span data-i="w4s">показываем, что получилось</span></li>
-        <li tabindex="0"><i class="d" style="background:var(--ink)"></i><b data-i="w5b">Работы</b><span data-i="w5s">собственные проекты лаборатории</span></li>
-        <li tabindex="0"><i class="d" style="background:var(--ptr)"></i><b data-i="w6b">Конференция</b><span data-i="w6s">день докладов, воркшопов, демо и перформансов</span></li>
-      </ol>
-    </section>
-  </div>
+<aside id="panel" aria-live="polite" aria-hidden="true">
+  <button type="button" class="close" id="close">✕</button>
+  <div id="pbody"></div>
+</aside>
 
-</div>
 
-<section id="about">
-  <h2 data-i="h_about">Как это устроено</h2>
-  <div class="body">
-    <p data-i="about1">Вы приходите со своим вопросом или идеей и превращаете их в исследование. Мы встречаемся онлайн: есть общие занятия в группе и индивидуальные консультации по вашему проекту.</p>
-    <p data-i="about2">Исследование длится столько, сколько ему нужно.</p>
-  </div>
-</section>
-
-<section id="hackathon">
-  <h2 data-i="h_hack">Хакатон</h2>
-  <div class="body">
-    <p class="conf-title" data-i="hack_t">IAT Sprint</p>
-    <p data-i="hack1">Два дня, одна тема и команды, где художники работают вместе с инженерами и программистами. За выходные каждая команда собирает небольшую работу — объект, устройство, приложение или инсталляцию — и в конце показывает её остальным.</p>
-    <p data-i="hack2">Участие по заявке: можно прийти без команды и без готовой идеи. Команды собираем так, чтобы в каждой сошлись разные навыки.</p>
-    <dl>
-      <dt data-i="h_theme">Тема</dt><dd data-i="h_theme_v">[объявим вместе с датой]</dd>
-      <dt data-i="h_date">Дата</dt><dd data-i="h_date_v">[уточняется]</dd>
-    </dl>
-  </div>
-</section>
-
-<section id="conference">
-  <h2 data-i="h_conf">Конференция</h2>
-  <div class="body">
-    <p class="conf-title" data-i="conf_t">IAT Day</p>
-    <p data-i="conf1">Один день докладов, воркшопов, демо и живых перформансов. Участники лаборатории показывают свои исследования, а приглашённые художники, учёные и инженеры рассказывают, что они делают, как и что их в этом увлекает.</p>
-    <p data-i="conf2">Генеративное искусство и креативный код, данные и карты, 3D и виртуальные миры, звук и интерактивные инсталляции — всё, где искусство встречается с наукой и технологиями.</p>
-    <dl>
-      <dt data-i="c_date">Дата</dt><dd data-i="c_date_v">[уточняется]</dd>
-      <dt data-i="c_place">Место</dt><dd data-i="c_place_v">[уточняется]</dd>
-    </dl>
-  </div>
-</section>
-
-<section id="who">
-  <h2 data-i="h_who">Для кого</h2>
-  <ul class="weeks">
-    <li><i class="d" style="background:var(--yellow)"></i><b data-i="p1">Школьники</b><span data-i="p1s">своё исследование и проект в портфолио для поступления в университет</span></li>
-    <li><i class="d" style="background:var(--pink)"></i><b data-i="p2">Студенты</b></li>
-    <li><i class="d" style="background:var(--blue)"></i><b data-i="p3">Художники</b></li>
-    <li><i class="d" style="background:var(--red)"></i><b data-i="p4">Все, кому интересно</b></li>
-  </ul>
-</section>
-
-<section id="team">
-  <h2 data-i="h_team">Менторы</h2>
-  <div class="people">
-    <article class="person">
-      <img src="img/timofey-nosov.jpg" alt="Тимофей Носов" data-alt="alt_tim" width="900" height="900">
-      <h3 data-i="n_tim">Тимофей Носов</h3>
-      <p data-i="bio_tim">Инженер, исследователь и преподаватель. Несколько лет руководил командами аналитиков данных в Yandex и работал над Яндекс Картами, а сегодня делает образовательные программы на стыке технологий и искусства. Учился в Simon Fraser University.</p>
-    </article>
-    <article class="person">
-      <img src="img/tomiris-kazhmurat.jpg" alt="Томирис Кажымурат" data-alt="alt_iris" width="900" height="900">
-      <h3 data-i="n_iris">Томирис Кажымурат</h3>
-      <p data-i="bio_iris">Преподаватель искусства и дизайна, выпускница Cornell University (College of Architecture, Art and Planning) с международным опытом в арт-индустрии. Работала с современным искусством, участвовала в выставочных проектах, исследует пересечение искусства и технологий.</p>
-    </article>
-  </div>
-</section>
-
-<section id="details">
-  <h2 data-i="h_details">Детали</h2>
-  <div>
-    <dl>
-      <dt data-i="d_format">Формат</dt><dd data-i="d_format_v">онлайн: занятия в группе и индивидуальные консультации</dd>
-      <dt data-i="d_len">Длительность</dt><dd data-i="d_len_v">гибкая, по ходу исследования</dd>
-      <dt data-i="d_price">Стоимость</dt><dd data-i="d_price_v">[уточняется]</dd>
-    </dl>
-    <p class="join"><span data-i="join">Чтобы прийти со своим исследованием или задать вопрос, напишите нам:</span> <a href="mailto:timnosov@gmail.com">timnosov@gmail.com</a> <span data-i="or">или</span> <a href="https://t.me/star_makerr" target="_blank" rel="noopener">Telegram&nbsp;↗</a></p>
-  </div>
-</section>
-
-<footer>
-  <div>Interactive Art and Technology Club</div>
-  <div>© 2026</div>
-</footer>
-
-</div>
+<script src="data/tree-points.js"></script>
+<script src="data/balqash-stack.js"></script>
 <script>
 (function () {
-  var cv = document.getElementById('flow'), bl = document.getElementById('bloom');
-  if (!cv || !cv.getContext) return;
-  var ctx = cv.getContext('2d'), bctx = bl.getContext('2d');
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var small = window.matchMedia('(max-width: 800px)').matches;
-  var N = small ? 1000 : 2600;
-  var dpr = Math.min(window.devicePixelRatio || 1, small ? 1 : 1.5);
-  var W = 0, H = 0, S = 1, baseCX = 0, baseCY = 0, CX = 0, CY = 0;
-  var X = new Float32Array(N), Y = new Float32Array(N), PX = new Float32Array(N), PY = new Float32Array(N);
-  var VX = new Float32Array(N), VY = new Float32Array(N), L = new Float32Array(N);
-  var SP = new Float32Array(N), U = new Float32Array(N), K = new Uint8Array(N);
-  var TAU = 6.2832;
+  /* ---------- content ---------- */
+  var N = [
+    { id: 'iat', lvl: 0, c: 'var(--ptr)',
+      ru: { l: 'Лаборатория медиаэкспериментов', k: 'Interactive Art and Technology Club', t: 'Лаборатория медиаэкспериментов',
+            p: ['Онлайн-лаборатория, где пробуют, что получается на стыке искусства, науки и технологий.',
+                'Здесь ставят эксперименты с медиа, ведут свои исследования, собирают работы на хакатонах и показывают их — на выставках и на конференции.'] },
+      en: { l: 'Lab of media experiments', k: 'Interactive Art and Technology Club', t: 'Lab of media experiments',
+            p: ['An online lab for trying out what happens where art, science and technology meet.',
+                'We run media experiments, do our own research, build works at hackathons and show them at exhibitions and at a conference.'] } },
 
-  /* ---- curl-like flow field from a sum of travelling waves ---- */
-  var waves = [[1, .3, .40, 0, 1], [-.4, 1, .33, 1.7, .9], [.8, .9, .50, 3.1, .7], [-1, .6, .27, 4.4, .8], [.3, -1.2, .60, 2.2, .6]];
-  var ns = 2.4;     // spatial scale (1/S units)
-  function flow(x, y, t, out) {
-    var fx = 0, fy = 0, f = ns / S;
-    for (var i = 0; i < waves.length; i++) {
-      var w = waves[i], c = Math.cos((w[0] * x + w[1] * y) * f + w[2] * t + w[3]) * w[4];
-      fx += c * w[1]; fy -= c * w[0];
-    }
-    out[0] = fx; out[1] = fy;
-  }
+    { id: 'experiments', lvl: 1, c: 'var(--red)',
+      ru: { l: 'Эксперименты', k: 'Лаборатория', t: 'Эксперименты', p: ['Короткие пробы с медиа: код, данные, звук, изображение, 3D, интерфейсы, устройства. Не всё должно получиться.'] },
+      en: { l: 'Experiments', k: 'The lab', t: 'Experiments', p: ['Short trials with media: code, data, sound, image, 3D, interfaces, devices. Not everything has to work.'] } },
+    { id: 'research', lvl: 1, c: 'var(--yellow)',
+      ru: { l: 'Исследования', k: 'Лаборатория', t: 'Исследования', p: ['Длинные art-science проекты участников: от вопроса до работы, которую можно показать.'] },
+      en: { l: 'Research', k: 'The lab', t: 'Research', p: ['Participants’ long-form art-science projects: from a question to a work that can be shown.'] } },
+    { id: 'mentoring', lvl: 2, c: 'var(--pink)',
+      ru: { l: 'Менторство', k: 'Исследования', t: 'Менторство', p: ['Исследование ведут вместе с ментором: общие встречи онлайн и разговоры один на один по проекту.'] },
+      en: { l: 'Mentoring', k: 'Research', t: 'Mentoring', p: ['Research is done together with a mentor: group meetings online and one-on-one talks about the project.'] } },
+    { id: 'sprint', lvl: 1, c: 'var(--blue)',
+      ru: { l: 'Хакатон', k: 'Хакатон', t: 'Хакатон', p: ['24 часа: Tselinny × Dark Matter Labs — TBA'] },
+      en: { l: 'Hackathon', k: 'Hackathon', t: 'Hackathon', p: ['24 hours of Tselinny × Dark Matter Labs: TBA'] } },
+    { id: 'day', lvl: 1, c: 'var(--ptr)', pic: 'img/conference.jpg',
+      ru: { l: 'Конференция', k: 'Конференция', t: 'Конференция', p: ['Скоро, в апреле 2027:'] },
+      en: { l: 'Conference', k: 'Conference', t: 'Conference', p: ['Coming in April 2027:'] } },
+    { id: 'shows', lvl: 1, c: 'var(--pink)',
+      ru: { l: 'Выставки', k: 'Показ', t: 'Выставки', p: ['Здесь показывается, что получилось: эксперименты, исследования и работы с хакатонов.'] },
+      en: { l: 'Exhibitions', k: 'Showing', t: 'Exhibitions', p: ['Where what came out of it gets shown: experiments, research and works from the hackathons.'] } },
+    { id: 'works', lvl: 1, c: 'var(--ink)',
+      ru: { l: 'Работы', k: 'Архив', t: 'Работы', p: ['Собственные работы лаборатории и участников. [Появятся здесь по мере того, как будут сделаны.]'] },
+      en: { l: 'Works', k: 'Archive', t: 'Works', p: ['Works by the lab and its participants. [They will appear here as they are made.]'] } },
+    { id: 'people', lvl: 1, c: 'var(--green)',
+      ru: { l: 'Люди', k: 'Люди', t: 'Люди', p: ['Лабораторию ведут Тимофей Носов и Томирис Кажымурат. Участники — школьники, студенты, художники и все, кому интересно.'] },
+      en: { l: 'People', k: 'People', t: 'People', p: ['The lab is run by Timofey Nosov and Tomiris Kazhmurat. Participants are school and university students, artists and anyone curious.'] } },
+    { id: 'contact', lvl: 1, c: 'var(--gray)',
+      ru: { l: 'Связаться', k: 'Контакты', t: 'Связаться', p: ['<a href="mailto:timnosov@gmail.com">timnosov@gmail.com</a> или <a href="https://t.me/star_makerr" target="_blank" rel="noopener">Telegram&nbsp;↗</a>'] },
+      en: { l: 'Contact', k: 'Contact', t: 'Contact', p: ['<a href="mailto:timnosov@gmail.com">timnosov@gmail.com</a> or <a href="https://t.me/star_makerr" target="_blank" rel="noopener">Telegram&nbsp;↗</a>'] } },
 
-  /* ---- modes: free flow + four shaped states tied to the five weeks ---- */
-  var mode = 0, m = 0, mT = 0;
-  var presets = [
-    { spd: 1.0, sw: 0.9 },   // 0 research: free strands
-    { spd: 0.8, sw: 0.4 },   // 1 mentoring: graph of a sine
-    { spd: 0.9, sw: 0.3 },   // 2 hackathons: rotating torus
-    { spd: 1.0, sw: 0.2 },   // 3 exhibitions: terrain contours
-    { spd: 1.1, sw: 0.7 },   // 4 works: lissajous knot
-    { spd: 0.9, sw: 0.5 }    // 5 conference: concentric rings
+    { id: 'tree', lvl: 2, c: 'var(--ink)', img: 'img/tree-scan.jpg',
+      ru: { l: 'Экологические симуляции', k: 'Архив', t: 'Экологические симуляции', p: ['Облако точек дерева, восстановленное из 387 кадров видео методом structure-from-motion. Видны ствол и ветвление кроны.'], d: [['Метод', 'фотограмметрия (SfM), облако точек'], ['Кадров', '387'], ['Дата', 'декабрь 2026']] },
+      en: { l: 'Ecological simulations', k: 'Archive', t: 'Ecological simulations', p: ['A point cloud of a tree reconstructed from 387 video frames with structure-from-motion. The trunk and the branching of the crown are visible.'], d: [['Method', 'photogrammetry (SfM), point cloud'], ['Frames', '387'], ['Date', 'December 2026']] } },
+    { id: 'stack', lvl: 2, c: 'var(--ink)',
+      ru: { l: 'Геопространственное моделирование', k: 'Исследования', t: 'Геопространственное моделирование',
+            p: ['Маленькая версия режима stack из water3d: слои карты бассейна озера Балхаш лежат друг на друге одной картой и по нажатию раскладываются по этажам — бассейн, население, глубина озера, реки. Нажмите на стопку ещё раз, чтобы сложить.',
+                '<a href="https://water3d.timnosov.com/balqash-lake" target="_blank" rel="noopener">water3d.timnosov.com/balqash-lake&nbsp;↗</a>'],
+            d: [['Данные', 'HydroSHEDS, GHS-POP (JRC), OpenStreetMap'], ['Оригинал', 'water3d, 3D-карта с рельефом']] },
+      en: { l: 'Geospatial modeling', k: 'Research', t: 'Geospatial modeling',
+            p: ['A small version of the stack mode from water3d: the map layers of the Lake Balqash basin lie on top of each other as one map and, when pressed, spread out into floors: basin, population, lake depth, rivers. Press the stack again to fold it.',
+                '<a href="https://water3d.timnosov.com/balqash-lake" target="_blank" rel="noopener">water3d.timnosov.com/balqash-lake&nbsp;↗</a>'],
+            d: [['Data', 'HydroSHEDS, GHS-POP (JRC), OpenStreetMap'], ['Original', 'water3d, a 3D map with terrain']] } },
+    { id: 'strudel', lvl: 2, c: 'var(--pink)',
+      ru: { l: 'Музыка + код', k: 'Выставки', t: 'Музыка + код',
+            p: ['Техно-трек на 132 BPM, который пишется кодом прямо в браузере, в Strudel. Бочка и хэты TR-909, acid-бас на пиле с плавающим фильтром, аккорды supersaw. Визуал на Hydra пульсирует в такт бочке.',
+                'Под узлом — маленький экран REPL в теме CutiePi. Нажмите на него: он раскрасится, включится звук, а куски мини-нотации будут подсвечиваться в момент, когда звучат, как в самом Strudel. Нажмите ещё раз — стоп. Звук здесь собран на WebAudio по тем же паттернам; полная версия трека — в Strudel.',
+                '<a href="https://strudel.cc" target="_blank" rel="noopener">strudel.cc&nbsp;↗</a>'],
+            d: [['Темп', '132 BPM'], ['Инструменты', 'Strudel, Hydra'], ['Тема', 'CutiePi']] },
+      en: { l: 'Music + code', k: 'Exhibitions', t: 'Music + code',
+            p: ['A 132 BPM techno track written as code right in the browser, in Strudel. TR-909 kick and hats, an acid bass on a saw wave with a drifting filter, supersaw chords. A Hydra visual pulses with the kick.',
+                'Under the node is a small REPL screen in the CutiePi theme. Press it: it turns colour, the sound starts, and pieces of the mini-notation light up the moment they play, as in Strudel itself. Press again to stop. The sound here is built with WebAudio from the same patterns; the full track is in Strudel.',
+                '<a href="https://strudel.cc" target="_blank" rel="noopener">strudel.cc&nbsp;↗</a>'],
+            d: [['Tempo', '132 BPM'], ['Tools', 'Strudel, Hydra'], ['Theme', 'CutiePi']] } },
+    { id: 'gamedev', lvl: 2, c: 'var(--ink)',
+      ru: { l: 'Разработка игр', k: 'Эксперименты', t: 'Разработка игр', p: [] },
+      en: { l: 'Game development', k: 'Experiments', t: 'Game development', p: [] } },
+    { id: 'vibecode', lvl: 2, c: 'var(--ink)',
+      ru: { l: 'VibeCode your Inner world', k: 'Эксперименты', t: 'VibeCode your Inner world', p: [] },
+      en: { l: 'VibeCode your Inner world', k: 'Experiments', t: 'VibeCode your Inner world', p: [] } },
+    { id: 'consulting', lvl: 2, c: 'var(--ink)',
+      ru: { l: 'Art+STEM консалтинг', k: 'Связаться', t: 'Art+STEM консалтинг', p: ['Разрабатываем вашу технологию.'] },
+      en: { l: 'Art+STEM consulting', k: 'Contact', t: 'Art+STEM consulting', p: ['We develop your tech.'] } },
+    { id: 'curriculum', lvl: 2, c: 'var(--ink)',
+      ru: { l: 'Образование: дизайн учебных программ', k: 'Исследования', t: 'Образование: дизайн учебных программ', p: [] },
+      en: { l: 'Education: curriculum design', k: 'Research', t: 'Education: curriculum design', p: [] } },
+    { id: 'tim', lvl: 2, c: 'var(--green)', img: 'img/timofey-nosov.jpg',
+      ru: { l: 'Тимофей Носов', k: 'Люди', t: 'Тимофей Носов', p: ['Инженер, исследователь и преподаватель. Несколько лет руководил командами аналитиков данных в Yandex и работал над Яндекс Картами, а сегодня делает образовательные программы на стыке технологий и искусства. Учился в Simon Fraser University.'] },
+      en: { l: 'Timofey Nosov', k: 'People', t: 'Timofey Nosov', p: ['Engineer, researcher and teacher. Led teams of data analysts at Yandex for several years and worked on Yandex Maps; now builds educational programs at the intersection of technology and art. Studied at Simon Fraser University.'] } },
+    { id: 'tomiris', lvl: 2, c: 'var(--green)', img: 'img/tomiris-kazhmurat.jpg',
+      ru: { l: 'Томирис Кажымурат', k: 'Люди', t: 'Томирис Кажымурат', p: ['Преподаватель искусства и дизайна, выпускница Cornell University (College of Architecture, Art and Planning) с международным опытом в арт-индустрии. Работала с современным искусством, участвовала в выставочных проектах, исследует пересечение искусства и технологий.'] },
+      en: { l: 'Tomiris Kazhmurat', k: 'People', t: 'Tomiris Kazhmurat', p: ['Art and design teacher, graduate of Cornell University (College of Architecture, Art and Planning) with international experience in the art industry. Has worked with contemporary art, taken part in exhibition projects, and explores the intersection of art and technology.'] } }
   ];
-  var P = { spd: 1.0, sw: 0.9 };
-  function target(i, t, out) {
-    var u = U[i], k = K[i];
-    if (mode === 1) {
-      // graph of a sine: curve + axes + ticks
-      var c = k % 10, lam = S * 0.8, amp = S * 0.34, gx = (u - 0.5) * S * 1.9;
-      if (c <= 6) { out[0] = CX + gx; out[1] = CY - amp * Math.sin(TAU * gx / lam - t * 0.9); }
-      else if (c === 7) { out[0] = CX + gx; out[1] = CY; }
-      else if (c === 8) { out[0] = CX - S * 0.95; out[1] = CY + (u - 0.5) * amp * 2.7; }
-      else { var n = Math.floor(u * 5) - 2, fr = (u * 5) % 1; out[0] = CX + n * lam / 2; out[1] = CY + (fr - 0.5) * S * 0.08; }
-    } else if (mode === 2) {
-      var v = ((i * 0.61803) % 1) * TAU, R0 = S * 0.62, r = S * 0.26;
-      var x3 = (R0 + r * Math.cos(v)) * Math.cos(u * TAU), y3 = (R0 + r * Math.cos(v)) * Math.sin(u * TAU), z3 = r * Math.sin(v);
-      var ax = t * 0.35 + rotX, ay = t * 0.5 + rotY;
-      var y2 = y3 * Math.cos(ax) - z3 * Math.sin(ax), z2 = y3 * Math.sin(ax) + z3 * Math.cos(ax);
-      var x2 = x3 * Math.cos(ay) + z2 * Math.sin(ay);
-      out[0] = CX + x2; out[1] = CY + y2;
-    } else if (mode === 3) {
-      var row = k % 16, gx = (u - 0.5) * S * 2.0;
-      var gy = (row - 7.5) * S * 0.12 + S * 0.10 * Math.sin(u * TAU * 2 + t * 0.5 + row * 0.35) + S * 0.05 * Math.sin(u * TAU * 5 - t * 0.8 + row * 0.9);
-      out[0] = CX + gx; out[1] = CY + gy;
-    } else if (mode === 4) {
-      var s = u * TAU;
-      out[0] = CX + S * 0.95 * Math.sin(3 * s + t * 0.3);
-      out[1] = CY + S * 0.7 * Math.sin(2 * s + t * 0.2) + S * 0.2 * Math.sin(5 * s);
-    } else if (mode === 5) {
-      var ring = k % 4, rr = S * (0.22 + ring * 0.2) * (1 + 0.04 * Math.sin(t * 1.3 + ring)), ang = u * TAU + t * (ring % 2 ? -0.25 : 0.25);
-      out[0] = CX + rr * Math.cos(ang); out[1] = CY + rr * Math.sin(ang) * 0.8;
-    } else { out[0] = CX; out[1] = CY; }
-  }
+  // [a, b, kind]: 't' = tree, 'x' = cross link
+  var E = [
+    ['iat', 'experiments', 't'], ['iat', 'research', 't'], ['iat', 'sprint', 't'], ['iat', 'day', 't'], ['iat', 'shows', 't'],
+    ['iat', 'works', 't'], ['iat', 'people', 't'], ['iat', 'contact', 't'],
+    ['research', 'mentoring', 't'], ['works', 'tree', 't'], ['research', 'stack', 't'], ['shows', 'strudel', 't'], ['people', 'tim', 't'], ['people', 'tomiris', 't'],
+    ['experiments', 'gamedev', 't'], ['experiments', 'vibecode', 't'], ['contact', 'consulting', 't'], ['research', 'curriculum', 't'],
+    ['gamedev', 'sprint', 'x'], ['curriculum', 'mentoring', 'x'], ['consulting', 'people', 'x'],
+    ['experiments', 'research', 'x'], ['experiments', 'works', 'x'], ['sprint', 'works', 'x'], ['sprint', 'shows', 'x'],
+    ['day', 'shows', 'x'], ['research', 'day', 'x'], ['works', 'shows', 'x'], ['mentoring', 'people', 'x'],
+    ['experiments', 'sprint', 'x'], ['contact', 'people', 'x'], ['people', 'sprint', 'x'], ['contact', 'day', 'x']
+  ];
+  var UI = {
+    ru: { hint: 'Узлы можно таскать. Нажмите на узел, чтобы открыть. Дерево вращается, если тянуть его.', close: 'Закрыть', stage: 'Карта лаборатории', rel: 'Связано', fold: 'Разложить / сложить стопку', layers: ['Бассейн', 'Население', 'Озеро', 'Реки'] },
+    en: { hint: 'Drag the nodes around. Click a node to open it. Drag the tree to turn it.', close: 'Close', stage: 'Map of the lab', rel: 'Related', fold: 'Spread / fold the stack', layers: ['Basin', 'Population', 'Lake', 'Rivers'] }
+  };
 
-  /* ---- sizing and particles ---- */
-  function size() {
-    W = cv.width = Math.round(window.innerWidth * dpr);
-    H = cv.height = Math.round(window.innerHeight * dpr);
-    bl.width = Math.max(2, Math.round(W / 4)); bl.height = Math.max(2, Math.round(H / 4));
-    S = Math.min(W, H) * (small ? 0.36 : 0.4);
-    baseCX = W * (small ? 0.5 : 0.68); baseCY = H * (small ? 0.3 : 0.5);
-    CX = baseCX; CY = baseCY;
-    ctx.clearRect(0, 0, W, H);
-  }
-  function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; }
-  var sp2 = [0, 0];
-  function spawn(i) {
-    if (mode !== 0 && m > 0.4) {          // shaped state: reappear on the form, not in a burst from the core
-      target(i, tt, sp2);
-      X[i] = PX[i] = sp2[0] + gauss() * 6 * dpr; Y[i] = PY[i] = sp2[1] + gauss() * 6 * dpr;
-    } else {
-      var a = Math.random() * TAU, r = Math.abs(gauss()) * S * 0.38;
-      X[i] = PX[i] = CX + Math.cos(a) * r; Y[i] = PY[i] = CY + Math.sin(a) * r;
-    }
-    VX[i] = VY[i] = 0; L[i] = 120 + Math.random() * 380;
-  }
-  for (var i = 0; i < N; i++) { SP[i] = 0.6 + Math.random() * 0.8; U[i] = Math.random(); K[i] = (Math.random() * 255) | 0; }
-  size();
-  for (i = 0; i < N; i++) spawn(i);
-  window.addEventListener('resize', function () { size(); for (var i = 0; i < N; i++) spawn(i); });
+  /* ---------- setup ---------- */
+  var stage = document.getElementById('stage'), svg = document.getElementById('edges');
+  var panel = document.getElementById('panel'), pbody = document.getElementById('pbody');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lang = 'ru', byId = {}, sel = null;
+  var W = 0, H = 0, mobile = false;
 
-  /* ---- input ---- */
-  var ptrX = -9999, ptrY = -9999, lpx = 0, lpy = 0, pvx = 0, pvy = 0, rotX = 0, rotY = 0, rX = 0, rY = 0;
-  var sv = 0, lastScroll = window.scrollY, burst = null;
-  window.addEventListener('pointermove', function (e) {
-    var x = e.clientX * dpr, y = e.clientY * dpr;
-    if (ptrX > -9000) { pvx = x - lpx; pvy = y - lpy; }
-    ptrX = lpx = x; ptrY = lpy = y;
-    rX = (y / H - 0.5) * 1.3; rY = (x / W - 0.5) * 1.3;
-  }, { passive: true });
-  document.documentElement.addEventListener('mouseleave', function () { ptrX = ptrY = -9999; });
-  window.addEventListener('pointerdown', function (e) { burst = { x: e.clientX * dpr, y: e.clientY * dpr, t: 1 }; });
-  window.addEventListener('scroll', function () {
-    var d = Math.abs(window.scrollY - lastScroll); lastScroll = window.scrollY; sv = Math.min(60, sv + d * 0.5);
-    fromScroll();
-  }, { passive: true });
-
-  /* ---- text <-> state link: lab activities switch the form of the flow ---- */
-  var rows = [].slice.call(document.querySelectorAll('#program .weeks li'));
-  var hov = null, scr = null, cur = null, h1 = document.getElementById('title');
-  function apply() {
-    var a = hov != null ? hov : scr;
-    if (a === cur) return;
-    cur = a;
-    document.body.classList.toggle('has-active', a != null);
-    rows.forEach(function (li, i) { li.classList.toggle('on', i === a); });
-    var md = a == null ? 0 : a;
-    if (md !== mode) { mode = md; mT = mode === 0 ? 0 : 0.85; }
-    var p = presets[md]; P.spdT = p.spd; P.swT = p.sw;
-    if (reduce) settle(150);
-  }
-  function fromScroll() {
-    if (!rows.length) return;
-    var vh = window.innerHeight, best = null, bd = 1e9;
-    rows.forEach(function (li, i) { var r = li.getBoundingClientRect(), d = Math.abs(r.top + 40 - vh * 0.45); if (d < bd) { bd = d; best = i; } });
-    var f = rows[0].getBoundingClientRect(), l = rows[rows.length - 1].getBoundingClientRect();
-    scr = (f.top < vh * 0.62 && l.bottom > vh * 0.3) ? best : null;
-    apply();
-  }
-  rows.forEach(function (li, i) {
-    ['mouseenter', 'focus'].forEach(function (ev) { li.addEventListener(ev, function () { hov = i; apply(); }); });
-    ['mouseleave', 'blur'].forEach(function (ev) { li.addEventListener(ev, function () { hov = null; apply(); }); });
+  N.forEach(function (n, i) {
+    byId[n.id] = n;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'node l' + n.lvl + (n.lvl === 0 ? ' root' : '');
+    b.style.setProperty('--c', n.c);
+    b.innerHTML = '<i class="dot"></i><span class="lb"></span>';
+    stage.appendChild(b);
+    n.el = b; n.vx = 0; n.vy = 0; n.ph = Math.random() * 6.28; n.nb = [];
+    n.m = n.lvl === 0 ? 4 : n.lvl === 1 ? 1.4 : 1;
   });
-  window.addEventListener('resize', fromScroll);
-  P.spdT = P.spd; P.swT = P.sw;
+  E.forEach(function (e) {
+    var a = byId[e[0]], b = byId[e[1]];
+    var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    if (e[2] === 'x') ln.setAttribute('class', 'cross');
+    e.a = a; e.b = b; e.ln = ln;
+    if (a.lvl !== 0 || ['experiments', 'research', 'people'].indexOf(b.id) >= 0) svg.appendChild(ln);
+    a.nb.push(b); b.nb.push(a);
+  });
 
-  /* ---- simulation + drawing ---- */
-  var fl = [0, 0], tg = [0, 0], tt = 0, smooth = 0;
-  var OFFS = [[1, 'rgba(255,30,120,'], [0, 'rgba(0,175,255,'], [-1, 'rgba(70,40,230,']];
-  function stepAll(k, t) {
-    // ease global params
-    var e = 1 - Math.pow(0.96, k);
-    P.spd += (P.spdT - P.spd) * e; P.sw += (P.swT - P.sw) * e; m += (mT - m) * (1 - Math.pow(0.97, k));
-    rotX += (rX - rotX) * e; rotY += (rY - rotY) * e;
-    var px = ptrX > -9000 ? ptrX : baseCX, py = ptrX > -9000 ? ptrY : baseCY;
-    CX += (baseCX + (px - baseCX) * 0.06 - CX) * e; CY += (baseCY + (py - baseCY) * 0.06 - CY) * e;
-    var boost = 1 + Math.min(2, sv * 0.04), RP = 240 * dpr, speed = 0.95 * dpr * P.spd * boost;
-    for (var i = 0; i < N; i++) {
-      PX[i] = X[i]; PY[i] = Y[i];
-      var x = X[i], y = Y[i], dx = x - CX, dy = y - CY, d = Math.sqrt(dx * dx + dy * dy) || 1;
-      flow(x, y, t, fl);
-      var dvx = fl[0] * speed * SP[i] * 1.1, dvy = fl[1] * speed * SP[i] * 1.1;
-      // swirl around the core and soft containment
-      var sw = P.sw * speed * 0.9 * Math.min(1, d / (S * 0.35));
-      dvx += -dy / d * sw; dvy += dx / d * sw;
-      if (d > S * 0.62) { var c = (d - S * 0.62) / S * speed * 3.2; dvx -= dx / d * c; dvy -= dy / d * c; }
-      // pointer swirl
-      var qx = x - ptrX, qy = y - ptrY, qd = Math.sqrt(qx * qx + qy * qy);
-      if (qd < RP) {
-        var f = (1 - qd / RP); f *= f;
-        dvx += (-qy / (qd || 1)) * f * 5 * dpr + pvx * f * 0.35; dvy += (qx / (qd || 1)) * f * 5 * dpr + pvy * f * 0.35;
-        dvx -= qx / (qd || 1) * f * 0.8 * dpr; dvy -= qy / (qd || 1) * f * 0.8 * dpr;
-      }
-      if (m > 0.01) {
-        target(i, t, tg);
-        var tx = (tg[0] - x) * 0.07, ty = (tg[1] - y) * 0.07;
-        dvx = dvx * (1 - m) + tx * m; dvy = dvy * (1 - m) + ty * m;
-      }
-      if (burst && burst.t > 0.5) {
-        var bx = x - burst.x, by = y - burst.y, bd2 = Math.sqrt(bx * bx + by * by);
-        if (bd2 < 320 * dpr) { var bf = (1 - bd2 / (320 * dpr)); VX[i] += bx / (bd2 || 1) * bf * 22 * dpr; VY[i] += by / (bd2 || 1) * bf * 22 * dpr; }
-      }
-      VX[i] += (dvx - VX[i]) * 0.12 * k; VY[i] += (dvy - VY[i]) * 0.12 * k;
-      X[i] += VX[i] * k; Y[i] += VY[i] * k;
-      L[i] -= k;
-      if (L[i] <= 0 || X[i] < -50 || X[i] > W + 50 || Y[i] < -50 || Y[i] > H + 50) spawn(i);
-    }
-    if (burst) { burst.t -= 0.5; if (burst.t <= 0) burst = null; }
-    pvx *= 0.8; pvy *= 0.8; sv *= Math.pow(0.94, k);
+  function center() { return { x: (sel && !mobile) ? (W - 400) / 2 : W / 2, y: (sel && mobile) ? H * 0.2 : H / 2 }; }
+  function home(n, out) {
+    var c = center(), aw = (sel && !mobile) ? W - 400 : W, ah = (sel && mobile) ? H * 0.38 : H;
+    var rx = Math.max(110, aw * 0.5 - 150), ry = Math.max(90, ah * 0.5 - 110);
+    out.x = c.x + Math.cos(n.ang) * rx - 30; out.y = c.y + Math.sin(n.ang) * ry;
+    if (n.id === 'works' && byId.tree) out.y = Math.min(out.y, ah - 70 - (byId.tree.h || 0) - (byId.tree.sh || 0) - 40);
+    if (n.id === 'shows' && byId.strudel) out.y = Math.min(out.y, ah - 70 - (byId.strudel.h || 0) - (byId.strudel.sh || 0) - 30);
   }
-  function draw() {
-    if (!W || !H || !bl.width || !bl.height) return;
-    var ca = (8 + Math.min(14, sv * 0.2)) * dpr;
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillStyle = 'rgba(0,0,0,0.055)'; ctx.fillRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'multiply';
-    ctx.lineWidth = 0.8 * dpr; ctx.lineCap = 'round';
-    for (var c = 0; c < 3; c++) {
-      var sh = OFFS[c][0], a = c === 1 ? 0.42 : c === 2 ? 0.4 : 0.4;
-      ctx.strokeStyle = OFFS[c][1] + a + ')';
-      ctx.beginPath();
-      for (var i = 0; i < N; i++) {
-        var o = sh * ca * ((X[i] - CX) / S) + sh * 1.2 * dpr;
-        var oy = sh * ca * ((Y[i] - CY) / S);
-        ctx.moveTo(PX[i] + o, PY[i] + oy); ctx.lineTo(X[i] + o, Y[i] + oy);
-      }
-      ctx.stroke();
-    }
-    ctx.globalCompositeOperation = 'source-over';
-    bctx.clearRect(0, 0, bl.width, bl.height); bctx.drawImage(cv, 0, 0, bl.width, bl.height);
-    if (h1) h1.style.setProperty('--ca', (1.2 + Math.min(7, sv * 0.12) + Math.min(3, Math.abs(pvx) * 0.05)).toFixed(2) + 'px');
-  }
-  function settle(n) { for (var s = 0; s < n; s++) stepAll(1, tt += 0.016); draw(); }
+  function scale() { return Math.max(0.55, Math.min(1.25, Math.min(W, H) / 820)); }
 
-  fromScroll();
-  if (reduce) { settle(260); return; }
+  function size() {
+    W = window.innerWidth; H = window.innerHeight; mobile = window.matchMedia('(max-width: 800px)').matches;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    N.forEach(function (n) { n.w = n.el.offsetWidth; n.h = n.el.offsetHeight; });
+    if (stk.cv) { byId.stack.sw = stk.cw + 4; byId.stack.sh = stk.ch; drawStack(); }
+    if (cloud) { byId.tree.sw = TS + 4; byId.tree.sh = TS; }
+    if (live.el) { byId.strudel.sw = live.el.offsetWidth + 4; byId.strudel.sh = live.el.offsetHeight; }
+  }
+  function seed() {
+    var c = center(), s = scale(), l1 = N.filter(function (n) { return n.lvl === 1; });
+    byId.iat.x = c.x; byId.iat.y = c.y;
+    l1.forEach(function (n, i) {
+      n.ang = i / l1.length * 6.283 - 1.57; var h = {}; home(n, h);
+      n.x = h.x + (Math.random() - 0.5) * 20; n.y = h.y + (Math.random() - 0.5) * 20;
+    });
+    N.forEach(function (n) {
+      if (n.lvl !== 2) return;
+      var p = n.nb[0];
+      n.x = p.x + (Math.random() - 0.5) * 120 * s + (p.x - c.x) * 0.4; n.y = p.y + (Math.random() - 0.5) * 120 * s + (p.y - c.y) * 0.4;
+    });
+  }
+
+  /* ---------- tree scan point cloud: drawn inside the "Tree scan" node, turned by dragging it ---------- */
+  var TS = window.matchMedia('(max-width: 800px)').matches ? 110 : 170, cloud = null, cctx = null, P = null, img = null, acc = null;
+  var yaw = 0.6, pitch = 0.12, cq = 0;
+  (function () {
+    var T = window.TREE_POINTS; if (!T) return;
+    cloud = document.createElement('canvas'); cloud.className = 'treecv'; cloud.setAttribute('aria-hidden', 'true');
+    cloud.style.width = cloud.style.height = TS + 'px'; byId.tree.el.appendChild(cloud); cctx = cloud.getContext('2d');
+    var bin = atob(T.data), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    var v = new DataView(u8.buffer); P = new Float32Array(T.n * 3);
+    for (i = 0; i < T.n * 3; i++) P[i] = v.getInt16(i * 2, true) / 32767;
+  })();
+  function drawCloud() {
+    cq = 0; if (!P) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1), cw = Math.round(TS * dpr), ch = cw;
+    if (cloud.width !== cw || cloud.height !== ch) { cloud.width = cw; cloud.height = ch; img = null; }
+    if (!img) { img = cctx.createImageData(cw, ch); acc = new Float32Array(cw * ch); } else acc.fill(0);
+    var k = TS * 0.47 * dpr, cx = cw / 2, cy = ch / 2;
+    var cy_ = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), a = dpr > 1.5 ? 0.07 : 0.12;
+    for (var i = 0, n = P.length; i < n; i += 3) {
+      var x = P[i], y = P[i + 1], z = P[i + 2];
+      var x1 = x * cy_ - z * sy, z1 = x * sy + z * cy_;
+      var y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+      var px = (cx + x1 * k) | 0, py = (cy - y2 * k) | 0;
+      if (px < 0 || py < 0 || px >= cw || py >= ch) continue;
+      acc[py * cw + px] += a * (0.6 + 0.4 * (1 - z2) * 0.5);
+    }
+    var d = img.data;
+    for (var j = 0, m = acc.length; j < m; j++) {
+      var al = acc[j]; if (!al && !d[j * 4 + 3]) continue;
+      d[j * 4] = d[j * 4 + 1] = d[j * 4 + 2] = 17; d[j * 4 + 3] = al > 0.7 ? 178 : al * 255 | 0;
+    }
+    cctx.putImageData(img, 0, 0);
+  }
+  function queueCloud() { if (!cq) cq = requestAnimationFrame(drawCloud); }
+
+  /* ---------- Balqash layer stack (after water3d's "stack"): plates spread into floors on click ---------- */
+  var stk = { t: 0, to: 0, raf: 0, cv: null, plates: [] };
+  (function () {
+    var D = window.BALQASH_STACK; if (!D) return;
+    function plate(fn) { var c = document.createElement('canvas'); c.width = D.w; c.height = D.h; var g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round'; fn(g); return c; }
+    function lines(g, L, w, col) { g.strokeStyle = col; g.lineWidth = w; L.forEach(function (l) { g.beginPath(); g.moveTo(l[0], l[1]); for (var i = 2; i < l.length; i += 2) g.lineTo(l[i], l[i + 1]); g.stroke(); }); }
+    stk.plates = [
+      plate(function (g) { lines(g, D.basin, 2, '#8a8a8a'); }),
+      plate(function (g) { for (var i = 0; i < D.pop.length; i += 3) { var r = D.pop[i + 2] * 2 + 1; g.fillStyle = ['#bbb', '#777', '#222'][D.pop[i + 2] - 1]; g.fillRect(D.pop[i] - r, D.pop[i + 1] - r, r * 2, r * 2); } }),
+      plate(function (g) {
+        var L = D.lake, bin = atob(L.d), im = g.createImageData(L.w, L.h);
+        for (var i = 0; i < bin.length; i++) { var v = bin.charCodeAt(i); if (!v) continue; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = 40; im.data[i * 4 + 3] = 70 + v * 0.6; }
+        var c = document.createElement('canvas'); c.width = L.w; c.height = L.h; c.getContext('2d').putImageData(im, 0, 0); g.drawImage(c, L.x, L.y);
+      }),
+      plate(function (g) { lines(g, D.rivers, 1.6, '#555'); })
+    ];
+    stk.D = D; stk.s = window.matchMedia('(max-width: 800px)').matches ? 0.15 : 0.24; stk.th = 0.42; stk.sq = 0.5; stk.gap = stk.s < 0.2 ? 18 : 26;
+    var cs = Math.cos(stk.th), sn = Math.sin(stk.th);
+    stk.pw = (D.w * cs + D.h * sn) * stk.s; stk.ph = (D.w * sn + D.h * cs) * stk.s * stk.sq;
+    stk.cw = Math.ceil(stk.pw + 78); stk.ch = Math.ceil(stk.ph + stk.gap * 3 + 6);
+    var cv = document.createElement('canvas'); cv.className = 'stackcv'; cv.setAttribute('aria-hidden', 'true');
+    cv.style.width = stk.cw + 'px'; cv.style.height = stk.ch + 'px';
+    byId.stack.el.appendChild(cv); stk.cv = cv;
+  })();
+  function drawStack() {
+    var cv = stk.cv; if (!cv) return;
+    var D = stk.D, dpr = Math.min(2, window.devicePixelRatio || 1), g = cv.getContext('2d');
+    if (cv.width !== stk.cw * dpr) { cv.width = stk.cw * dpr; cv.height = stk.ch * dpr; }
+    var t = stk.t * stk.t * (3 - 2 * stk.t), s = stk.s, cs = Math.cos(stk.th), sn = Math.sin(stk.th), q = stk.sq;
+    var x0 = D.h * sn * s + 2, base = stk.ch - stk.ph - 3;
+    // plate corner in screen space: (u, v) -> (x0 + (u cs - v sn) s, y + (u sn + v cs) s q)
+    function corner(u, v, y) { return [x0 + (u * cs - v * sn) * s, y + (u * sn + v * cs) * s * q]; }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+    var C = [[0, 0], [D.w, 0], [D.w, D.h], [0, D.h]], top = base - stk.gap * 3 * t;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineWidth = 1;
+    if (t > 0.01) {      // wire box: vertical edges from the bottom floor to the top one
+      g.strokeStyle = 'rgba(0,0,0,' + (0.25 * t).toFixed(3) + ')'; g.beginPath();
+      C.forEach(function (c) { var a = corner(c[0], c[1], base), b = corner(c[0], c[1], top); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); });
+      g.stroke();
+    }
+    stk.plates.forEach(function (pl, i) {
+      var y = base - stk.gap * i * t;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.beginPath(); C.forEach(function (c, k) { var p = corner(c[0], c[1], y); if (k) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath();
+      g.fillStyle = 'rgba(255,255,255,' + (0.55 + 0.3 * t).toFixed(3) + ')'; if (i === 0 || t > 0.01) g.fill();
+      g.strokeStyle = 'rgba(0,0,0,' + (i === 0 ? 0.35 : 0.35 * t).toFixed(3) + ')'; g.stroke();
+      g.setTransform(cs * s * dpr, sn * s * q * dpr, -sn * s * dpr, cs * s * q * dpr, x0 * dpr, y * dpr);
+      g.drawImage(pl, 0, 0);
+      if (t > 0.5) {
+        var lp = corner(D.w, D.h * 0.5, y);
+        g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = (t - 0.5) * 2;
+        g.font = '10px Onest, Arial, sans-serif'; g.fillStyle = '#777'; g.textBaseline = 'middle';
+        g.fillText('0' + (i + 1) + ' ' + UI[lang].layers[i], lp[0] + 6, lp[1]); g.globalAlpha = 1;
+      }
+    });
+  }
+  function stepStack(ts) {
+    var dt = stk.last ? Math.min(50, ts - stk.last) : 16; stk.last = ts;
+    var d = stk.to - stk.t, v = dt / 550;
+    stk.t = Math.abs(d) <= v ? stk.to : stk.t + (d > 0 ? v : -v);
+    drawStack();
+    stk.raf = stk.t === stk.to ? 0 : requestAnimationFrame(stepStack);
+  }
+  function toggleStack() {
+    if (!stk.cv) return;
+    stk.to = stk.to ? 0 : 1;
+    if (reduce) { stk.t = stk.to; drawStack(); return; }
+    if (!stk.raf) { stk.last = 0; stk.raf = requestAnimationFrame(stepStack); }
+  }
+
+  /* ---------- live-coding screen: Strudel-like code, pressed = colour + highlights + WebAudio sound at 132 BPM ---------- */
+  var CY = 4 * 60 / 132;   // one cycle = one bar of 4 beats
+  function tk(txt, r, a, b, p) { return '<span class="tk" data-r="' + r + '" data-a="' + a + '" data-b="' + b + '"' + (p != null ? ' data-p="' + p + '"' : '') + '>' + txt + '</span>'; }
+  var LIVE_CODE = [
+    '<span class="k">setcpm</span>(<span class="m">132</span>/<span class="m">4</span>)',
+    '<span class="v">$</span>: <span class="k">s</span>(<span class="q">"' + tk('bd', 4, 0, .5) + '*4"</span>).<span class="k">bank</span>(<span class="q">"tr909"</span>)',
+    '<span class="v">$</span>: <span class="k">s</span>(<span class="q">"~ ' + tk('cp', 2, .5, 1) + ' ~ ' + tk('cp', 2, .5, 1) + '"</span>).<span class="k">room</span>(<span class="m">.3</span>)',
+    '<span class="v">$</span>: <span class="k">s</span>(<span class="q">"[~ ' + tk('hh', 4, .5, 1) + ']*4"</span>).<span class="k">gain</span>(<span class="m">.5</span>)',
+    '<span class="v">$</span>: <span class="k">note</span>(<span class="q">"' + tk('c2', 1, 0, .25) + ' [~ ' + tk('c3', 1, .375, .5) + '] ' + tk('eb2', 1, .5, .75) + ' ' + tk('g1', 1, .75, 1) + '"</span>)',
+    '  .<span class="k">s</span>(<span class="q">"sawtooth"</span>).<span class="k">lpf</span>(<span class="v">sine</span>.<span class="k">range</span>(<span class="m">300</span>,<span class="m">1500</span>))',
+    '<span class="v">$</span>: <span class="k">n</span>(<span class="q">"' + tk('0', 1, 0, .25) + ' [' + tk('2', 1, .25, .375) + ' ' + tk('4', 1, .375, .5) + '] &lt;' + tk('7', 1, .5, .75, 0) + ' ' + tk('9', 1, .5, .75, 1) + '&gt; ' + tk('4', 1, .75, 1) + '"</span>)',
+    '  .<span class="k">scale</span>(<span class="q">"C5:minor"</span>).<span class="k">delay</span>(<span class="m">.35</span>)'
+  ];
+  var live = { el: null, on: false, ctx: null, raf: 0, timer: 0 };
+  (function () {
+    var el = document.createElement('div'); el.className = 'live'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<div class="bar"><span>◎ strudel</span><em>▶ play</em></div><pre>' + LIVE_CODE.join('\n') + '</pre><canvas></canvas>';
+    byId.strudel.el.appendChild(el); live.el = el; live.tks = [].slice.call(el.querySelectorAll('.tk')); live.cv = el.querySelector('canvas'); live.btn = el.querySelector('em');
+  })();
+  function liveScope() {
+    var cv = live.cv, dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.offsetWidth, h = cv.offsetHeight, g = cv.getContext('2d');
+    if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.strokeStyle = '#5c019a'; g.lineWidth = 1.2; g.beginPath();
+    if (live.on && live.an) {
+      var d = live.buf; live.an.getByteTimeDomainData(d);
+      for (var i = 0; i < d.length; i++) { var x = i / (d.length - 1) * w, y = h / 2 + (d[i] - 128) / 128 * h * 0.9; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+    } else { g.moveTo(0, h / 2); g.lineTo(w, h / 2); }
+    g.stroke();
+  }
+  function liveFrame() {
+    var x = live.ctx, pos = (x.currentTime - (x.outputLatency || x.baseLatency || 0) - live.t0) / CY;
+    live.tks.forEach(function (t) {
+      var r = +t.dataset.r, f = ((pos * r) % 1 + 1) % 1, p = t.dataset.p, hit = pos >= 0 && f >= +t.dataset.a && f < +t.dataset.b;
+      if (p != null) hit = hit && Math.floor(pos) % 2 === +p;
+      t.classList.toggle('hit', hit);
+    });
+    liveScope(); live.raf = requestAnimationFrame(liveFrame);
+  }
+  // --- tiny WebAudio rendition of the patterns on screen ---
+  function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function env(g, t, peak, a, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+  function voice(type, t, out) {
+    var x = live.ctx, M = live.master, g = x.createGain(), o, f;
+    if (type === 'kick') { o = x.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12); env(g, t, 0.9, 0.003, 0.32); o.connect(g); }
+    else { o = x.createBufferSource(); o.buffer = live.noise; f = x.createBiquadFilter();
+      if (type === 'cp') { f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 0.9; env(g, t, 0.55, 0.002, 0.16); }
+      else { f.type = 'highpass'; f.frequency.value = 7500; env(g, t, 0.18, 0.001, 0.05); }
+      o.connect(f); f.connect(g); }
+    g.connect(out || M); o.start(t); o.stop(t + 0.4);
+  }
+  function tone(kind, m, t, cyc) {
+    var x = live.ctx, o = x.createOscillator(), g = x.createGain(), f = x.createBiquadFilter();
+    if (kind === 'bass') {
+      o.type = 'sawtooth'; f.type = 'lowpass'; f.Q.value = 11;
+      var cut = 300 + 1200 * (0.5 + 0.5 * Math.sin(cyc * 0.9));
+      f.frequency.setValueAtTime(cut * 2.4, t); f.frequency.exponentialRampToValueAtTime(cut, t + 0.12);
+      env(g, t, 0.32, 0.004, 0.22); o.connect(f); f.connect(g); g.connect(live.master);
+    } else {
+      o.type = 'triangle'; env(g, t, 0.14, 0.004, 0.16); o.connect(g); g.connect(live.master); g.connect(live.dly);
+    }
+    o.frequency.value = mtof(m); o.start(t); o.stop(t + 0.5);
+  }
+  function liveCycle(c, t) {
+    var q = CY / 4;
+    for (var i = 0; i < 4; i++) { voice('kick', t + i * q); voice('hh', t + i * q + q / 2); }
+    voice('cp', t + q); voice('cp', t + 3 * q);
+    [[0, 36], [.375, 48], [.5, 39], [.75, 31]].forEach(function (e) { tone('bass', e[1], t + e[0] * CY, c); });
+    [[0, 72], [.25, 75], [.375, 79], [.5, c % 2 ? 87 : 84], [.75, 79]].forEach(function (e) { tone('arp', e[1], t + e[0] * CY, c); });
+  }
+  function liveSched() {
+    var ahead = live.ctx.currentTime + 0.2;
+    while (live.t0 + live.next * CY < ahead) { liveCycle(live.next, live.t0 + live.next * CY); live.next++; }
+  }
+  function toggleLive() {
+    if (!live.on) {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      if (!live.ctx) {
+        var x = live.ctx = new AC(), n = x.sampleRate, b = x.createBuffer(1, n, n), d = b.getChannelData(0);
+        for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+        live.noise = b;
+      }
+      var x = live.ctx; x.resume();
+      // a fresh output chain each time, so notes scheduled before a stop never sound again
+      live.master = x.createGain(); live.master.gain.value = 0.8;
+      var comp = x.createDynamicsCompressor(); live.an = x.createAnalyser(); live.an.fftSize = 512; live.buf = new Uint8Array(live.an.fftSize);
+      live.dly = x.createDelay(1); live.dly.delayTime.value = CY * 3 / 16;
+      var fb = x.createGain(); fb.gain.value = 0.35; live.dly.connect(fb); fb.connect(live.dly); live.dly.connect(live.master);
+      live.master.connect(comp); comp.connect(live.an); live.an.connect(x.destination); live.out = live.an;
+      live.t0 = x.currentTime + 0.08; live.next = 0; live.on = true;
+      liveSched(); live.timer = setInterval(liveSched, 40); live.raf = requestAnimationFrame(liveFrame);
+    } else {
+      live.on = false; clearInterval(live.timer); cancelAnimationFrame(live.raf);
+      if (live.out) live.out.disconnect();
+      live.tks.forEach(function (t) { t.classList.remove('hit'); });
+      liveScope();
+    }
+    live.el.classList.toggle('on', live.on);
+    live.btn.textContent = live.on ? '■ stop' : '▶ play';
+  }
+
+  /* ---------- physics ---------- */
+  function ox(n) { return n.lvl === 0 ? n.w / 2 : n.lvl === 1 ? 16 : 12; }
+  function bw(n) { return Math.max(n.w, n.sw || 0); }
+  var hm = {}, drag = null, ptr = { x: -9999, y: -9999 }, t = 0, energy = 1;
+  function step(dt) {
+    var c = center(), s = scale(), i, j, n, m;
+    for (i = 0; i < N.length; i++) {
+      n = N[i];
+      for (j = i + 1; j < N.length; j++) {
+        m = N[j];
+        var dx = n.x - m.x, dy = n.y - m.y, d2 = dx * dx + dy * dy + 0.01, d = Math.sqrt(d2);
+        var f = 2600 * s * s / d2;
+        var fx = dx / d * f, fy = dy / d * f;
+        // label boxes must not overlap: push apart along the axis of least overlap
+        var bx = (n.x - ox(n) + bw(n) / 2) - (m.x - ox(m) + bw(m) / 2), by = dy + ((n.sh || 0) - (m.sh || 0)) / 2;
+        var gx = (bw(n) + bw(m)) / 2 + 10 - Math.abs(bx), gy = (n.h + (n.sh || 0) + m.h + (m.sh || 0)) / 2 + 8 - Math.abs(by);
+        var pin = (n.id === 'shows' && m.id === 'strudel') || (n.id === 'strudel' && m.id === 'shows');   // the screen hangs right under its parent
+        if (gx > 0 && gy > 0 && !pin) {
+          if (gx < gy) fx += (bx < 0 ? -1 : 1) * gx * 0.5; else fy += (by < 0 ? -1 : 1) * gy * 0.5;
+        }
+        n.vx += fx / n.m; n.vy += fy / n.m; m.vx -= fx / m.m; m.vy -= fy / m.m;
+      }
+    }
+    E.forEach(function (e) {
+      if (e[2] === 'x' || e.a.lvl === 0) return;
+      var a = e.a, b = e.b, dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+      var rest = 80 * s, k = 0.03;
+      var f = (d - rest) * k, fx = dx / d * f, fy = dy / d * f;
+      a.vx += fx / a.m; a.vy += fy / a.m; b.vx -= fx / b.m; b.vy -= fy / b.m;
+    });
+    var e = 0;
+    N.forEach(function (n) {
+      if (n.lvl === 1) { home(n, hm); n.vx += (hm.x - n.x) * 0.02; n.vy += (hm.y - n.y) * 0.02; }
+      else if (n.lvl === 0) { n.vx += (c.x - n.x) * 0.06; n.vy += (c.y - n.y) * 0.06; }
+      if (n.id === 'strudel') { var xp = byId.shows; n.vx += (xp.x + 4 - n.x) * 0.05; n.vy += (xp.y + xp.h / 2 + n.h / 2 + 10 - n.y) * 0.05; }
+      if (n.id === 'tree') { var wk = byId.works; n.vx += (wk.x + 4 - n.x) * 0.05; n.vy += (wk.y + wk.h / 2 + 24 - n.y) * 0.05; }
+      if (false) {
+        n.vx += Math.cos(t * 0.6 + n.ph) * 0.06; n.vy += Math.sin(t * 0.5 + n.ph * 1.3) * 0.06;
+        var qx = n.x - ptr.x, qy = n.y - ptr.y, qd = Math.sqrt(qx * qx + qy * qy);
+        if (qd < 110 && n !== drag) { var f = (1 - qd / 110) * 1.1; n.vx += qx / (qd || 1) * f; n.vy += qy / (qd || 1) * f; }
+      }
+      if (n === drag) { n.vx = n.vy = 0; return; }
+      n.vx *= 0.82; n.vy *= 0.82;
+      n.x += n.vx * dt; n.y += n.vy * dt;
+      var ox = n.lvl === 0 ? n.w / 2 : n.lvl === 1 ? 16 : 12, py = n.h / 2 + 64;
+      var R = (sel && !mobile) ? W - 400 : W, B = (sel && mobile) ? H * 0.38 : H - 30;
+      var xl = ox + 8, xr = Math.max(xl, R - 8 - bw(n) + ox);
+      if (n.x < xl) { n.x = xl; n.vx *= -0.3; } if (n.x > xr) { n.x = xr; n.vx *= -0.3; }
+      if (n.y < py) { n.y = py; n.vy *= -0.3; } if (n.y > B - n.h / 2 - (n.sh || 0)) { n.y = B - n.h / 2 - (n.sh || 0); n.vy *= -0.3; }
+      e += Math.abs(n.vx) + Math.abs(n.vy);
+    });
+    energy = e;
+  }
+  function render() {
+    N.forEach(function (n) {
+      var ox = n.lvl === 0 ? n.w / 2 : 16, oy = n.h / 2;
+      if (n.lvl === 2) ox = 12;
+      n.el.style.transform = 'translate3d(' + (n.x - ox).toFixed(1) + 'px,' + (n.y - oy).toFixed(1) + 'px,0)';
+    });
+    E.forEach(function (e) {
+      e.ln.setAttribute('x1', e.a.x.toFixed(1)); e.ln.setAttribute('y1', e.a.y.toFixed(1));
+      e.ln.setAttribute('x2', e.b.x.toFixed(1)); e.ln.setAttribute('y2', e.b.y.toFixed(1));
+    });
+  }
   var raf = 0, last = 0;
   function frame(ts) {
+    var dt = Math.min(2, last ? (ts - last) / 16.7 : 1); last = ts; t += dt * 0.016;
+    step(dt); render();
+    if (!drag && energy < 0.3) { raf = 0; return; }
     raf = requestAnimationFrame(frame);
-    var dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016); last = ts;
-    var k = dt * 60; tt += dt;
-    stepAll(k, tt); draw();
   }
-  function run(on) { if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }
-  document.addEventListener('visibilitychange', function () { run(!document.hidden); });
-  run(true);
-})();
-</script>
+  function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
 
-<script>
-(function () {
-  var EN = {
-    lead: 'An online art-science lab. People come here to do their own research at the intersection of art, science and technology, together with mentors.',
-    h_program: 'What the lab does', w1b: 'Research', w1s: 'participants run their own art-science projects', w2b: 'Mentoring', w2s: 'we help school students turn their research into a project for university applications',
-    w3b: 'Hackathons', w3s: 'two days, one theme, teams of artists and engineers', w4b: 'Exhibitions', w4s: 'showing what came out of it',
-    w5b: 'Works', w5s: 'the lab\'s own projects', w6b: 'Conference', w6s: 'a day of talks, workshops, demos and performances',
-    h_hack: 'Hackathon', hack_t: 'IAT Sprint',
-    hack1: 'Two days, one theme and teams where artists work alongside engineers and programmers. Over a weekend each team builds a small work (an object, a device, an app or an installation) and shows it to everyone at the end.',
-    hack2: 'Participation is by application: you can come without a team or a ready idea. We put teams together so that each one mixes different skills.',
-    h_theme: 'Theme', h_theme_v: '[announced with the date]', h_date: 'Date', h_date_v: '[to be announced]',
-    h_conf: 'Conference', conf_t: 'IAT Day',
-    conf1: 'One day of talks, workshops, demos and live performances. Lab participants present their research, and invited artists, scientists and engineers share what they make, how they make it and what excites them about it.',
-    conf2: 'Generative art and creative code, data and maps, 3D and virtual worlds, sound and interactive installations: everywhere art meets science and technology.',
-    c_date: 'Date', c_date_v: '[to be announced]', c_place: 'Venue', c_place_v: '[to be announced]',
-    h_about: 'How it works', about1: 'You come with your own question or idea and turn it into research. We meet online: there are group sessions and one-on-one consultations on your project.',
-    about2: 'A piece of research takes as long as it needs.',
-    h_who: 'Who it\'s for', p1: 'School students', p1s: 'your own research and a portfolio project for university applications', p2: 'University students', p3: 'Artists', p4: 'Anyone curious',
-    h_team: 'Mentors', n_tim: 'Timofey Nosov', alt_tim: 'Timofey Nosov', alt_iris: 'Tomiris Kazhmurat',
-    bio_tim: 'Engineer, researcher and teacher. Led teams of data analysts at Yandex for several years and worked on Yandex Maps; now builds educational programs at the intersection of technology and art. Studied at Simon Fraser University.',
-    n_iris: 'Tomiris Kazhmurat',
-    bio_iris: 'Art and design teacher, graduate of Cornell University (College of Architecture, Art and Planning) with international experience in the art industry. Has worked with contemporary art, taken part in exhibition projects, and explores the intersection of art and technology.',
-    h_details: 'Details', d_format: 'Format', d_format_v: 'online: group sessions and one-on-one consultations', d_len: 'Duration', d_len_v: 'flexible, as the research goes', d_price: 'Price', d_price_v: '[to be announced]',
-    join: 'To come with your research or ask a question, write to us:', or: 'or'
-  };
-  var RU = {}, els = [].slice.call(document.querySelectorAll('[data-i]')), alts = [].slice.call(document.querySelectorAll('[data-alt]'));
-  els.forEach(function (e) { RU[e.getAttribute('data-i')] = e.innerHTML; });
-  alts.forEach(function (e) { RU[e.getAttribute('data-alt')] = e.getAttribute('alt'); });
-  var META = {
-    ru: { t: 'Interactive Art and Technology Club — онлайн art-science лаборатория', d: 'Онлайн art-science лаборатория: свои исследования на стыке искусства, науки и технологий с менторами, хакатоны, выставки.' },
-    en: { t: 'Interactive Art and Technology Club — an online art-science lab', d: 'An online art-science lab: your own research at the intersection of art, science and technology with mentors, hackathons, exhibitions.' }
-  };
-  function set(lang) {
-    var D = lang === 'en' ? EN : RU;
-    els.forEach(function (e) { e.innerHTML = D[e.getAttribute('data-i')]; });
-    alts.forEach(function (e) { e.setAttribute('alt', D[e.getAttribute('data-alt')]); });
-    document.documentElement.lang = lang;
-    document.title = META[lang].t;
-    [].forEach.call(document.querySelectorAll('meta[name=description],meta[property="og:description"]'), function (m) { m.setAttribute('content', META[lang].d); });
-    [].forEach.call(document.querySelectorAll('meta[property="og:title"]'), function (m) { m.setAttribute('content', META[lang].t); });
-    [].forEach.call(document.querySelectorAll('.lang button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false'); });
-    try { localStorage.setItem('iat-lang', lang); } catch (e) {}
-    window.dispatchEvent(new Event('scroll'));
+  /* ---------- interaction ---------- */
+  var down = null, turn = null;
+  stage.addEventListener('pointerdown', function (ev) {
+    if (cloud && ev.target === cloud) {
+      turn = { x: ev.clientX, y: ev.clientY, yaw: yaw, pitch: pitch, id: ev.pointerId, moved: false };
+      cloud.setPointerCapture(ev.pointerId); cloud.classList.add('turning');
+      return;
+    }
+    var b = ev.target.closest('.node'); if (!b) return;
+    var n = N.filter(function (x) { return x.el === b; })[0];
+    down = { n: n, x: ev.clientX, y: ev.clientY, ox: n.x - ev.clientX, oy: n.y - ev.clientY, moved: false, stack: !!ev.target.closest('.stackcv'), live: !!ev.target.closest('.live') };
+    b.setPointerCapture(ev.pointerId);
+  });
+  stage.addEventListener('pointermove', function (ev) {
+    ptr.x = ev.clientX; ptr.y = ev.clientY;
+    if (turn && ev.pointerId === turn.id) {
+      if (Math.abs(ev.clientX - turn.x) + Math.abs(ev.clientY - turn.y) > 4) turn.moved = true;
+      yaw = turn.yaw + (ev.clientX - turn.x) * 0.008;
+      pitch = Math.max(-0.7, Math.min(0.9, turn.pitch + (ev.clientY - turn.y) * 0.005));
+      queueCloud(); return;
+    }
+    if (down) {
+      if (!down.moved && Math.abs(ev.clientX - down.x) + Math.abs(ev.clientY - down.y) > 5) { down.moved = true; drag = down.n; }
+      if (drag) { drag.x = ev.clientX + down.ox; drag.y = ev.clientY + down.oy; }
+    }
+    wake();
+  });
+  function up() {
+    if (turn) { var tap = !turn.moved; turn = null; cloud.classList.remove('turning'); if (tap) open('tree'); return; }
+    if (down && !down.moved) { if (down.stack) toggleStack(); else if (down.live) toggleLive(); else open(down.n.id); }
+    if (drag && drag.lvl === 1) { var c = center(); drag.ang = Math.atan2((drag.y - c.y) / H, (drag.x - c.x) / W); }
+    down = null; drag = null; wake();
   }
-  [].forEach.call(document.querySelectorAll('.lang button'), function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-lang')); }); });
+  stage.addEventListener('pointerup', up);
+  stage.addEventListener('pointercancel', function () { down = null; drag = null; turn = null; if (cloud) cloud.classList.remove('turning'); });
+  stage.addEventListener('pointerleave', function () { ptr.x = ptr.y = -9999; });
+  stage.addEventListener('keydown', function (ev) {
+    var b = ev.target.closest('.node');
+    if (b && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); open(N.filter(function (x) { return x.el === b; })[0].id); }
+  });
+  document.getElementById('close').addEventListener('click', function () { close(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && sel) close(); });
+  pbody.addEventListener('click', function (ev) { if (ev.target.closest('[data-stack]')) { toggleStack(); return; } var r = ev.target.closest('[data-go]'); if (r) open(r.getAttribute('data-go')); });
+
+  function highlight() {
+    document.body.classList.toggle('dim', !!sel);
+    N.forEach(function (n) {
+      var near = sel && (n === sel || sel.nb.indexOf(n) >= 0);
+      n.el.classList.toggle('near', !!near); n.el.classList.toggle('sel', n === sel);
+    });
+    E.forEach(function (e) { e.ln.classList.toggle('hot', !!sel && (e.a === sel || e.b === sel)); });
+  }
+  function fill() {
+    if (!sel) return;
+    var D = sel[lang], h = '<p class="kicker">' + D.k + '</p><h2>' + D.t + '</h2>';
+    if (sel.img) h += '<img src="' + sel.img + '" alt="' + D.t + '" width="900" height="900">';
+    D.p.forEach(function (p) { h += '<p>' + p + '</p>'; });
+    if (sel.pic) h += '<img class="pic" src="' + sel.pic + '" alt="">';
+    if (sel.id === 'stack' && stk.cv) h += '<p><button type="button" data-stack style="text-decoration:underline;text-underline-offset:.2em">' + UI[lang].fold + '</button></p>';
+    if (D.d) { h += '<dl>'; D.d.forEach(function (r) { h += '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }); h += '</dl>'; }
+    h += '<ul class="rel" aria-label="' + UI[lang].rel + '">';
+    sel.nb.forEach(function (m) { h += '<li><button type="button" data-go="' + m.id + '">' + m[lang].l + '</button></li>'; });
+    h += '</ul>';
+    pbody.innerHTML = h;
+  }
+  /* ---------- picture shown on the canvas under a node while it is open ---------- */
+  var PW = window.matchMedia('(max-width: 800px)').matches ? 150 : 240;
+  var NODE_IMG = { tim: 'img/timofey-game.jpg', tomiris: 'img/tomiris-game.jpg' };
+  Object.keys(NODE_IMG).forEach(function (id) {
+    var im = document.createElement('img'); im.className = 'nodeimg'; im.src = NODE_IMG[id]; im.alt = '';
+    im.width = PW; im.style.width = PW + 'px'; byId[id].el.appendChild(im);
+  });
+  function showImg(n) {
+    Object.keys(NODE_IMG).forEach(function (id) {
+      var m = byId[id], on = m === n;
+      m.el.classList.toggle('show-img', on);
+      m.sw = on ? PW + 4 : 0; m.sh = on ? Math.round(PW * 1086 / 1448) : 0;
+    });
+  }
+  var imgOn = null;
+  function open(id) {
+    if (NODE_IMG[id]) { imgOn = imgOn === byId[id] ? null : byId[id]; showImg(imgOn); wake(); return; }  // picture only, no side panel
+    sel = byId[id]; fill(); highlight(); document.body.classList.add('open-panel');
+    panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
+    wake(); queueCloud();
+  }
+  function close() {
+    var was = sel; sel = null; highlight(); document.body.classList.remove('open-panel');
+    panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true');
+    if (was) was.el.focus({ preventScroll: true });
+    wake(); queueCloud();
+  }
+
+  /* ---------- language ---------- */
+  function setLang(l) {
+    lang = l;
+    N.forEach(function (n) { n.el.querySelector('.lb').textContent = n[l].l; });
+    document.getElementById('close').setAttribute('aria-label', UI[l].close);
+    stage.setAttribute('aria-label', UI[l].stage);
+    document.documentElement.lang = l;
+    [].forEach.call(document.querySelectorAll('.lang button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === l ? 'true' : 'false'); });
+    try { localStorage.setItem('iat-lang', l); } catch (e) {}
+    size(); fill(); wake();
+  }
+  [].forEach.call(document.querySelectorAll('.lang button'), function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); }); });
+
   var q = (location.search.match(/[?&]lang=(ru|en)/) || [])[1], saved = null;
   try { saved = localStorage.getItem('iat-lang'); } catch (e) {}
-  var lang = q || (saved === 'en' ? saved : 'ru');
-  if (lang !== 'ru') set(lang);
+  setLang(q || (saved === 'en' ? 'en' : 'ru'));
+  size(); seed();
+  if (reduce) { for (var i = 0; i < 400; i++) step(1); }
+  render(); wake(); drawCloud(); liveScope();
+  window.addEventListener('resize', function () { size(); wake(); queueCloud(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { size(); wake(); });
 })();
-</script>
-
-<div class="cursor-dot" aria-hidden="true"></div>
-<script>
-  (function () {
-    var dot = document.querySelector('.cursor-dot');
-    if (!dot || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var trail = document.createElement('div');
-    trail.className = 'trail';
-    trail.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(trail);
-    var prev = null;
-
-    window.addEventListener('mousemove', function (e) {
-      var p = { x: e.clientX, y: e.clientY };
-      dot.style.transform = 'translate3d(' + p.x + 'px,' + p.y + 'px,0)';
-      dot.classList.add('on');
-      if (prev && !calm) trail.appendChild(segment(prev, p));
-      prev = p;
-    }, { passive: true });
-    document.documentElement.addEventListener('mouseleave', function () {
-      dot.classList.remove('on');
-      prev = null;
-    });
-
-    // one straight segment between two pointer positions
-    function segment(a, b) {
-      var el = document.createElement('div');
-      var dx = b.x - a.x, dy = b.y - a.y;
-      el.className = 'line';
-      el.style.width = Math.sqrt(dx * dx + dy * dy) + 'px';
-      el.style.left = a.x + 'px';
-      el.style.top = a.y + 'px';
-      el.style.transform = 'rotate(' + Math.atan2(dy, dx) * 180 / Math.PI + 'deg)';
-      return el;
-    }
-
-    // every 450 ms the trail is wiped, oldest segment first, 10 ms apart
-    setInterval(function () {
-      Array.prototype.slice.call(trail.children).forEach(function (el, i) {
-        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, i * 10);
-      });
-    }, 450);
-  })();
 </script>
 </body>
 </html>
