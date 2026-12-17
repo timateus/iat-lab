@@ -534,7 +534,7 @@
   }
   /* ---------- picture shown on the canvas under a node while it is open ---------- */
   var PW = window.matchMedia('(max-width: 800px)').matches ? 150 : 240;
-  var NODE_IMG = { tim: 'img/timofey-game.jpg' };
+  var NODE_IMG = { tim: 'img/timofey-game.jpg', tomiris: 'img/tomiris-game.jpg' };
   Object.keys(NODE_IMG).forEach(function (id) {
     var im = document.createElement('img'); im.className = 'nodeimg'; im.src = NODE_IMG[id]; im.alt = '';
     im.width = PW; im.style.width = PW + 'px'; byId[id].el.appendChild(im);
