@@ -44,6 +44,7 @@
   .node.root .dot { display: none; }
   .node .stackcv, .node .treecv { position: absolute; left: 4px; top: 100%; display: block; cursor: pointer; }
   .node .treecv { cursor: grab; }
+  .node .spiralcv { position: absolute; left: 4px; top: 100%; display: block; border-radius: 10px; cursor: pointer; }
   .node .nodeimg { position: absolute; left: 4px; top: 100%; display: none; height: auto; }
   .node.show-img .nodeimg { display: block; }
   .node .treecv.turning { cursor: grabbing; }
@@ -160,6 +161,17 @@
             p: ['A small version of the stack mode from water3d: the map layers of the Lake Balqash basin lie on top of each other as one map and, when pressed, spread out into floors: basin, population, lake depth, rivers. Press the stack again to fold it.',
                 '<a href="https://water3d.timnosov.com/balqash-lake" target="_blank" rel="noopener">water3d.timnosov.com/balqash-lake&nbsp;↗</a>'],
             d: [['Data', 'HydroSHEDS, GHS-POP (JRC), OpenStreetMap'], ['Original', 'water3d, a 3D map with terrain']] } },
+    { id: 'strudel', lvl: 2, c: 'var(--pink)',
+      ru: { l: 'Live-coding: техно', k: 'Эксперименты', t: 'Live-coding: техно',
+            p: ['Техно-трек на 132 BPM, который пишется кодом прямо в браузере, в Strudel. Бочка и хэты TR-909, acid-бас на пиле с плавающим фильтром, аккорды supersaw. Визуал на Hydra пульсирует в такт бочке.',
+                'Спираль под узлом сделана по образцу виджета <code>._spiral()</code> из Strudel: один виток — один такт, каждая нота арпеджио загорается на витке, когда звучит, а точка в центре бьёт в такт бочке.',
+                '<a href="https://strudel.cc" target="_blank" rel="noopener">strudel.cc&nbsp;↗</a>'],
+            d: [['Темп', '132 BPM'], ['Инструменты', 'Strudel, Hydra'], ['Тема', 'CutiePi']] },
+      en: { l: 'Live-coding: techno', k: 'Experiments', t: 'Live-coding: techno',
+            p: ['A 132 BPM techno track written as code right in the browser, in Strudel. TR-909 kick and hats, an acid bass on a saw wave with a drifting filter, supersaw chords. A Hydra visual pulses with the kick.',
+                'The spiral under the node follows Strudel’s <code>._spiral()</code> widget: one turn is one bar, each arpeggio note lights up on the turn while it plays, and the dot in the middle beats with the kick.',
+                '<a href="https://strudel.cc" target="_blank" rel="noopener">strudel.cc&nbsp;↗</a>'],
+            d: [['Tempo', '132 BPM'], ['Tools', 'Strudel, Hydra'], ['Theme', 'CutiePi']] } },
     { id: 'tim', lvl: 2, c: 'var(--green)', img: 'img/timofey-nosov.jpg',
       ru: { l: 'Тимофей Носов', k: 'Люди', t: 'Тимофей Носов', p: ['Инженер, исследователь и преподаватель. Несколько лет руководил командами аналитиков данных в Yandex и работал над Яндекс Картами, а сегодня делает образовательные программы на стыке технологий и искусства. Учился в Simon Fraser University.'] },
       en: { l: 'Timofey Nosov', k: 'People', t: 'Timofey Nosov', p: ['Engineer, researcher and teacher. Led teams of data analysts at Yandex for several years and worked on Yandex Maps; now builds educational programs at the intersection of technology and art. Studied at Simon Fraser University.'] } },
@@ -171,7 +183,7 @@
   var E = [
     ['iat', 'experiments', 't'], ['iat', 'research', 't'], ['iat', 'sprint', 't'], ['iat', 'day', 't'], ['iat', 'shows', 't'],
     ['iat', 'works', 't'], ['iat', 'people', 't'], ['iat', 'contact', 't'],
-    ['research', 'mentoring', 't'], ['works', 'tree', 't'], ['experiments', 'stack', 't'], ['people', 'tim', 't'], ['people', 'tomiris', 't'],
+    ['research', 'mentoring', 't'], ['works', 'tree', 't'], ['experiments', 'stack', 't'], ['experiments', 'strudel', 't'], ['people', 'tim', 't'], ['people', 'tomiris', 't'],
     ['experiments', 'research', 'x'], ['experiments', 'works', 'x'], ['sprint', 'works', 'x'], ['sprint', 'shows', 'x'],
     ['day', 'shows', 'x'], ['research', 'day', 'x'], ['works', 'shows', 'x'], ['mentoring', 'people', 'x'],
     ['experiments', 'sprint', 'x'], ['contact', 'people', 'x'], ['people', 'sprint', 'x'], ['contact', 'day', 'x']
@@ -223,6 +235,7 @@
     N.forEach(function (n) { n.w = n.el.offsetWidth; n.h = n.el.offsetHeight; });
     if (stk.cv) { byId.stack.sw = stk.cw + 4; byId.stack.sh = stk.ch; drawStack(); }
     if (cloud) { byId.tree.sw = TS + 4; byId.tree.sh = TS; }
+    if (spr.cv) { byId.strudel.sw = spr.S + 4; byId.strudel.sh = spr.S; }
   }
   function seed() {
     var c = center(), s = scale(), l1 = N.filter(function (n) { return n.lvl === 1; });
@@ -342,6 +355,46 @@
     stk.to = stk.to ? 0 : 1;
     if (reduce) { stk.t = stk.to; drawStack(); return; }
     if (!stk.raf) { stk.last = 0; stk.raf = requestAnimationFrame(stepStack); }
+  }
+
+  /* ---------- live-coding spiral (after Strudel's ._spiral, CutiePi colours): one turn = one bar at 132 BPM ---------- */
+  var spr = { cv: null, S: window.matchMedia('(max-width: 800px)').matches ? 84 : 120, raf: 0 };
+  (function () {
+    var cv = document.createElement('canvas'); cv.className = 'spiralcv'; cv.setAttribute('aria-hidden', 'true');
+    cv.style.width = cv.style.height = spr.S + 'px'; byId.strudel.el.appendChild(cv); spr.cv = cv;
+  })();
+  var SPR_COL = ['#ff69b4', '#da70d6', '#ee82ee', '#dda0dd'];
+  function sprNotes(c) {   // n("<0 2 4 [7 9]> [4 7]*2") with degradeBy(0.3), made deterministic per bar
+    var ev = c % 4 === 3 ? [[0, .25], [.25, .5]] : [[0, .5]];
+    for (var i = 0; i < 4; i++) ev.push([.5 + i * .125, .625 + i * .125]);
+    return ev.filter(function (e, i) { var h = Math.sin(c * 91.7 + i * 12.9) * 43758.5; return i === 0 || h - Math.floor(h) > 0.3; });
+  }
+  function drawSpiral(ts) {
+    var cv = spr.cv, S = spr.S, dpr = Math.min(2, window.devicePixelRatio || 1), g = cv.getContext('2d');
+    if (cv.width !== S * dpr) { cv.width = cv.height = S * dpr; }
+    var now = reduce ? 2.6 : (ts || performance.now()) / 1000 * 132 / 60 / 4;   // time in bars
+    var back = 2.6, fwd = 0.7, r0 = S * 0.12, r1 = S * 0.47, cx = S / 2, cy = S / 2;
+    function pt(t) { var r = r0 + (t - now + back) / (back + fwd) * (r1 - r0), a = t * 6.2832 - 1.5708; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }
+    function arc(b, e) { g.beginPath(); for (var t = b, k = 0; t <= e + 1e-6; t += 0.01, k++) { var p = pt(Math.min(t, e)); if (k) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); } g.stroke(); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = '#fbeaf6'; g.fillRect(0, 0, S, S);
+    g.lineCap = 'round'; g.lineWidth = 1; g.strokeStyle = 'rgba(123,44,191,.12)'; arc(now - back, now + fwd);
+    g.lineWidth = Math.max(4, S * 0.06);
+    for (var c = Math.floor(now - back); c <= Math.floor(now + fwd); c++) {
+      sprNotes(c).forEach(function (e) {
+        var b = Math.max(c + e[0], now - back), en = Math.min(c + e[1] - 0.012, now + fwd); if (en <= b) return;
+        var on = c + e[0] <= now && now < c + e[1];
+        g.globalAlpha = on ? 1 : (c + e[1] < now ? 0.75 : 0.5);
+        g.strokeStyle = on ? SPR_COL[((c % 4) + 4) % 4] : '#f2bfe0'; arc(b, en);
+      });
+    }
+    g.globalAlpha = 1;
+    var ph = pt(now), a = now * 6.2832 - 1.5708;   // playhead
+    g.strokeStyle = '#7b2cbf'; g.lineWidth = 2; g.beginPath();
+    g.moveTo(ph[0] - Math.cos(a) * S * 0.05, ph[1] - Math.sin(a) * S * 0.05); g.lineTo(ph[0] + Math.cos(a) * S * 0.05, ph[1] + Math.sin(a) * S * 0.05); g.stroke();
+    var beat = (now * 4) % 1, kr = S * (0.035 + 0.045 * Math.pow(1 - beat, 3));   // kick on every beat
+    g.fillStyle = '#7b2cbf'; g.beginPath(); g.arc(cx, cy, kr, 0, 6.2832); g.fill();
+    spr.raf = reduce ? 0 : requestAnimationFrame(drawSpiral);
   }
 
   /* ---------- physics ---------- */
@@ -526,7 +579,7 @@
   setLang(q || (saved === 'en' ? 'en' : 'ru'));
   size(); seed();
   if (reduce) { for (var i = 0; i < 400; i++) step(1); }
-  render(); wake(); drawCloud();
+  render(); wake(); drawCloud(); drawSpiral();
   window.addEventListener('resize', function () { size(); wake(); queueCloud(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { size(); wake(); });
 })();
