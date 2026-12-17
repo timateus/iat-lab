@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IAT — лаборатория медиаэкспериментов</title>
+<title>Лаборатория медиаэкспериментов</title>
 <meta name="description" content="Interactive Art and Technology Club — онлайн-лаборатория медиаэкспериментов: эксперименты, исследования, хакатоны, конференция, выставки.">
 <meta name="theme-color" content="#f4f5f3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%234a2fe0'/%3E%3C/svg%3E">
@@ -94,10 +94,10 @@
   /* ---------- content ---------- */
   var N = [
     { id: 'iat', lvl: 0, c: 'var(--ptr)',
-      ru: { l: 'IAT — лаборатория медиаэкспериментов', k: 'Interactive Art and Technology Club', t: 'Лаборатория медиаэкспериментов',
+      ru: { l: 'Лаборатория медиаэкспериментов', k: 'Interactive Art and Technology Club', t: 'Лаборатория медиаэкспериментов',
             p: ['Онлайн-лаборатория, где пробуют, что получается на стыке искусства, науки и технологий.',
                 'Здесь ставят эксперименты с медиа, ведут свои исследования, собирают работы на хакатонах и показывают их — на выставках и на конференции.'] },
-      en: { l: 'IAT — a laboratory of media experiments', k: 'Interactive Art and Technology Club', t: 'A laboratory of media experiments',
+      en: { l: 'Lab of media experiments', k: 'Interactive Art and Technology Club', t: 'Lab of media experiments',
             p: ['An online lab for trying out what happens where art, science and technology meet.',
                 'We run media experiments, do our own research, build works at hackathons and show them at exhibitions and at a conference.'] } },
 
@@ -183,12 +183,16 @@
     var a = byId[e[0]], b = byId[e[1]];
     var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
     if (e[2] === 'x') ln.setAttribute('class', 'cross');
-    svg.appendChild(ln);
     e.a = a; e.b = b; e.ln = ln;
     a.nb.push(b); b.nb.push(a);
   });
 
   function center() { return { x: (sel && !mobile) ? (W - 400) / 2 : W / 2, y: (sel && mobile) ? H * 0.2 : H / 2 }; }
+  function home(n, out) {
+    var c = center(), aw = (sel && !mobile) ? W - 400 : W, ah = (sel && mobile) ? H * 0.38 : H;
+    var rx = Math.max(110, aw * 0.5 - 150), ry = Math.max(90, ah * 0.5 - 110);
+    out.x = c.x + Math.cos(n.ang) * rx - 30; out.y = c.y + Math.sin(n.ang) * ry;
+  }
   function scale() { return Math.max(0.55, Math.min(1.25, Math.min(W, H) / 820)); }
 
   function size() {
@@ -200,8 +204,8 @@
     var c = center(), s = scale(), l1 = N.filter(function (n) { return n.lvl === 1; });
     byId.iat.x = c.x; byId.iat.y = c.y;
     l1.forEach(function (n, i) {
-      var a = i / l1.length * 6.283 - 1.2;
-      n.x = c.x + Math.cos(a) * 230 * s; n.y = c.y + Math.sin(a) * 190 * s;
+      n.ang = i / l1.length * 6.283 - 1.57; var h = {}; home(n, h);
+      n.x = h.x + (Math.random() - 0.5) * 20; n.y = h.y + (Math.random() - 0.5) * 20;
     });
     N.forEach(function (n) {
       if (n.lvl !== 2) return;
@@ -212,7 +216,7 @@
 
   /* ---------- physics ---------- */
   function ox(n) { return n.lvl === 0 ? n.w / 2 : n.lvl === 1 ? 16 : 12; }
-  var drag = null, ptr = { x: -9999, y: -9999 }, t = 0, energy = 1;
+  var hm = {}, drag = null, ptr = { x: -9999, y: -9999 }, t = 0, energy = 1;
   function step(dt) {
     var c = center(), s = scale(), i, j, n, m;
     for (i = 0; i < N.length; i++) {
@@ -220,7 +224,7 @@
       for (j = i + 1; j < N.length; j++) {
         m = N[j];
         var dx = n.x - m.x, dy = n.y - m.y, d2 = dx * dx + dy * dy + 0.01, d = Math.sqrt(d2);
-        var f = 5200 * s * s / d2;
+        var f = 2600 * s * s / d2;
         var fx = dx / d * f, fy = dy / d * f;
         // label boxes must not overlap: push apart along the axis of least overlap
         var bx = (n.x - ox(n) + n.w / 2) - (m.x - ox(m) + m.w / 2), by = dy;
@@ -232,15 +236,16 @@
       }
     }
     E.forEach(function (e) {
+      if (e[2] === 'x' || e.a.lvl === 0) return;
       var a = e.a, b = e.b, dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
-      var rest = (e[2] === 'x' ? 260 : (a.lvl === 0 ? 215 : 95)) * s, k = e[2] === 'x' ? 0.004 : 0.03;
+      var rest = 80 * s, k = 0.03;
       var f = (d - rest) * k, fx = dx / d * f, fy = dy / d * f;
       a.vx += fx / a.m; a.vy += fy / a.m; b.vx -= fx / b.m; b.vy -= fy / b.m;
     });
     var e = 0;
     N.forEach(function (n) {
-      var g = n.lvl === 0 ? 0.06 : 0.0025;
-      n.vx += (c.x - n.x) * g; n.vy += (c.y - n.y) * g;
+      if (n.lvl === 1) { home(n, hm); n.vx += (hm.x - n.x) * 0.02; n.vy += (hm.y - n.y) * 0.02; }
+      else if (n.lvl === 0) { n.vx += (c.x - n.x) * 0.06; n.vy += (c.y - n.y) * 0.06; }
       if (false) {
         n.vx += Math.cos(t * 0.6 + n.ph) * 0.06; n.vy += Math.sin(t * 0.5 + n.ph * 1.3) * 0.06;
         var qx = n.x - ptr.x, qy = n.y - ptr.y, qd = Math.sqrt(qx * qx + qy * qy);
@@ -294,7 +299,11 @@
     }
     wake();
   });
-  function up() { if (down && !down.moved) open(down.n.id); down = null; drag = null; wake(); }
+  function up() {
+    if (down && !down.moved) open(down.n.id);
+    if (drag && drag.lvl === 1) { var c = center(); drag.ang = Math.atan2((drag.y - c.y) / H, (drag.x - c.x) / W); }
+    down = null; drag = null; wake();
+  }
   stage.addEventListener('pointerup', up);
   stage.addEventListener('pointercancel', function () { down = null; drag = null; });
   stage.addEventListener('pointerleave', function () { ptr.x = ptr.y = -9999; });
